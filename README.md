@@ -4,7 +4,7 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 ## Eye Studio v0.7 alpha
 
-Open [Eye Studio](builder/index.html) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
+Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/builder/) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
 
 1. Choose a preset. Adjust the iris and sclera with the color swatches, six-digit HEX and strength sliders. Full eye copies the iris settings to both regions. Iris only and Sclera only keep original lighting in the other region. Independent uses both controls.
 2. Select Day or Night to change the illustrated preview. These buttons have no effect on the generated shader. Adaptive uses the v0.6b lighting response. Turning it off holds the blend at 45% times the strength. Fixed mode is experimental.
