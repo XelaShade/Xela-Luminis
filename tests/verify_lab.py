@@ -1,0 +1,75 @@
+"""Optional full-file validation. Run with the source shader and generated pack."""
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'research'))
+from build_lab import GAME_PATH, read, require
+from dxbc import checksum
+from probe import instructions, locate
+
+
+def split(data):
+    require(len(data) == read(data, 12), 'Package length')
+    start = read(data, 16)
+    end = read(data, 20)
+    blocks = {}
+    for index, m in enumerate(re.finditer(b'DXBC', data)):
+        pos = m.start()
+        length = read(data, pos+24)
+        part = data[pos:pos+length]
+        require(part[4:20] == checksum(part), f'Checksum {index}')
+        if index >= 72:
+            pair = struct.pack('<II', pos-start, length)
+            require(data[:start].count(pair) == 1, f'Package directory {index}')
+        offsets = struct.unpack_from('<5I', part, 32)
+        chunks = {}
+        for a, b in zip(offsets, offsets[1:] + (length,)):
+            require(a+8+read(part, a+4) == b, f'Chunk bounds {index}')
+            chunks[part[a:a+4]] = part[a+8:b]
+        blocks[index] = chunks
+    require(len(blocks)==168 and pos+length == end, 'Package layout')
+    return blocks
+
+
+def verify(source, pack):
+    original = split(source)
+    with zipfile.ZipFile(pack) as z:
+        require(z.testzip() is None, 'Archive CRC')
+        group = json.loads(z.read('group_001_lab.json'))
+        base = json.loads(z.read('default_mod.json'))
+        require(not base['Files'] and group['DefaultSettings']==0 and
+                not group['Options'][0]['Files'], 'Default should pass through')
+        for option, extra in zip(group['Options'][1:], (1, 4), strict=True):
+            require(list(option['Files']) == [GAME_PATH], 'Redirects')
+            data = z.read(option['Files'][GAME_PATH])
+            require(data[read(data,20):] == source[read(source,20):], 'String table')
+            blocks = split(data)
+            changed = 0
+            for k, chunks in original.items():
+                other = blocks[k]
+                if chunks == other:
+                    continue
+                require(k>=72, 'Changed vertex shader')
+                for tag in (b'RDEF',b'ISGN',b'OSGN'):
+                    require(chunks[tag]==other[tag], 'Resource or signature change')
+                before = list(instructions(chunks[b'SHEX']))
+                after = list(instructions(other[b'SHEX']))
+                [(_, j, *_)] = list(locate(before))
+                [d] = [n for n, op in enumerate(before) if op[0]==0x02000068]
+                require(after[d][1]==before[d][1]+1, 'Scratch register')
+                require(before[:d]==after[:d] and before[d+1:j]==after[d+1:j]
+                        and before[j+1:]==after[j+1+extra:], 'Unrelated instruction change')
+                require(after[j+extra][1:3]==before[j][1:3], 'Destination')
+                if extra==4:
+                    require(after[j+extra][5:]==before[j][5:], 'Tint or addend')
+                changed+=1
+            require(changed==64, 'Unexpected number of changes')
+            print(option['Name'], changed, 'changed,', len(blocks)-changed, 'unchanged')
+
+
+if __name__ == '__main__':
+    verify(Path(sys.argv[1]).read_bytes(), sys.argv[2])

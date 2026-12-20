@@ -31,3 +31,4 @@ with tempfile.TemporaryDirectory() as directory:
     subprocess.run([exe], check=True)
 
 subprocess.run(["python3", "tests/probe_test.py"], check=True)
+subprocess.run(["python3", "tests/lab_test.py"], check=True)

@@ -25,4 +25,4 @@ The reference package has 96 pixel programs. All 64 candidates in variants.csv m
 
 ### Next experiment
 
-Instrument one matched pass to display pre-floor luminance. Keep camera, exposure, material and time fixed, then compare sun and shade. Repeat in dark conditions. Verify that the other multiplier is the expected pigment before using it. Compare disabled and zero-coverage outputs to the unmodified render. There is no compiled shader, in-game binding or automatic deployment in this source milestone.
+Instrument one matched pass to display pre-floor luminance. Keep camera, exposure, material and time fixed, then compare sun and shade. Repeat in dark conditions. Verify that the other multiplier is the expected pigment before using it. Compare disabled and zero-coverage outputs to the unmodified render. See [Adaptive Lab](LAB.md) for the local bytecode generator and test procedure.
