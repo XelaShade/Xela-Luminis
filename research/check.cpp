@@ -2,7 +2,7 @@
 #include <cmath>
 #include <cstdio>
 using std::max;
-#include "Luminis.hlsli"
+#include "Adaptive.hlsli"
 int main(){
  int n=0;
  for(int i=0;i<=400;i++) for(int a=0;a<=100;a++){
@@ -10,6 +10,10 @@ int main(){
   float f=XLConversion(l,l,l,.7f,1.f,alpha);
   double expected=(1-a/100.)*max(0.,1.-.003*i);
   if(std::abs(f-expected)>1e-6 || std::abs(XLRemainingDiffuse(.8f,f)-.8*max(.0001,1.-expected))>1e-6 || std::abs(XLAddEmission(.1f,.6f,f)-(.1+.6*expected))>1e-6)return 1;
+  float base = l*.6f+.1f;
+  if(XLAdaptiveChannel(l,.6f,.1f,f,false)!=base) return 3;
+  double lit = i/100.*.6*max(.0001,1.-expected)+.1+.6*expected;
+  if(std::abs(XLAdaptiveChannel(l,.6f,.1f,f,true)-lit)>2e-6) return 4;
   n++;
  }
  for(int i=0;i<3;i++){

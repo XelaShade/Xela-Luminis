@@ -20,6 +20,8 @@ The builder changes only the emission constant. Color depends on the existing ar
 
 From the repository root on Linux, run `python3 tests/check.py` with Python 3.10+, Node.js 18+ and a C++17-capable g++. No game files or package installation are needed. The tests exercise export logic with a minimal DOM harness and synthetic material data, then run the lighting calculation on the CPU. Browser rendering and in-game behavior require separate testing.
 
+**v0.5 development** — The [lighting probe](research/README.md) identifies candidate diffuse calculations. The adaptive math has CPU tests. The public builder remains at v0.4.
+
 ### Roadmap
 
 - Measure the candidate lighting input across scenes and rendering passes.

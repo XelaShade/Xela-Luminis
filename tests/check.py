@@ -29,3 +29,5 @@ with tempfile.TemporaryDirectory() as directory:
     exe = root / "response"
     subprocess.run(["g++", "-std=c++17", "research/check.cpp", "-o", exe], check=True)
     subprocess.run([exe], check=True)
+
+subprocess.run(["python3", "tests/probe_test.py"], check=True)

@@ -14,3 +14,15 @@ The next integration test is to measure this input across lighting conditions be
 
 ## Arithmetic check
 Run `g++ -std=c++17 check.cpp -o check && ./check` in this directory. This exercises the scalar HLSL source as C++ against independent expected values. It does not compile a GPU shader, establish visual equivalence or test a game client.
+
+## v0.5 development • Lighting probe
+
+Run `python3 research/probe.py /path/to/iris.shpk > local-sites.csv` from the repository root with an unpacked local copy. Compare the output to [sites.csv](sites.csv). The probe reads the file without modifying it. It looks for a weighted RGB dot product, an immediate floor of 1, and a nearby RGB multiply-add using the same unmodified input. A match identifies a candidate for testing, not a guarantee of material semantics. The exact instruction forms can change between game versions.
+
+The reference package has 96 pixel programs. All 64 candidates in variants.csv match this stricter check. 58 read the second multiplier from xyz and six read yzw (86, 102, 116, 118, 132, 134). Each register number in sites.csv is local to its program. The remaining 32 programs have no match and should remain untouched.
+
+[Adaptive.hlsli](Adaptive.hlsli) models the multiply-add on the CPU through check.cpp. Pass the unmodified RGB lighting to XLConversion with multiAlpha = 1 minus artist coverage and apply XLAdaptiveChannel per component. Disabled or zero coverage preserves the original multiply-add in this model. The additive term remains intact, so existing glow could stack with conversion. Start with zero static emission for controlled measurements.
+
+### Next experiment
+
+Instrument one matched pass to display pre-floor luminance. Keep camera, exposure, material and time fixed, then compare sun and shade. Repeat in dark conditions. Verify that the other multiplier is the expected pigment before using it. Compare disabled and zero-coverage outputs to the unmodified render. There is no compiled shader, in-game binding or automatic deployment in this source milestone.
