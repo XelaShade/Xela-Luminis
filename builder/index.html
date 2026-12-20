@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Xela Luminis • Iris Builder</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#edf6f5;background:radial-gradient(ellipse at top right,#153739,transparent 56%),#0b1019;font:16px/1.5 system-ui}main{max-width:810px;margin:auto;padding:6vh 18px}small{color:#73e5ce;letter-spacing:.15em}h1{font:42px Georgia;margin:8px 0}p,details{color:#b6c6cf}section{background:#141e2be6;border:1px solid #354151;border-radius:16px;padding:20px;margin:16px 0}label{display:block;font-weight:600;margin:10px 0}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #465262;background:#09141f;color:inherit;max-width:100%}input[type=text],select{width:100%}input[type=text]{font:14px monospace}button{cursor:pointer;background:#94f2d9;color:#0d2423;font-weight:bold}button:disabled{opacity:.4}#colors{display:flex;gap:10px}#colors label{flex:1}input[type=number]{width:100%}#state,#result{color:#94f2d9;overflow-wrap:anywhere}summary{cursor:pointer}#dot{display:inline-block;border-radius:50%;width:16px;height:16px;vertical-align:middle;margin-right:8px}
+</style><main><small>XELA LUMINIS　 /　 0.4</small><h1>Iris Builder</h1>Build a Penumbra glow pack for one face. Files stay on this device.
+<section><b>01　Source material</b><p>Load your active Dawntrail iris material (.mtrl) and verify its game path.</p>
+<input id="file" type="file" accept=".mtrl"> <button id="reset">Clear</button>
+<p id="state" role="status"></p><label for="path">Game material path</label><input id="path" type="text" spellcheck="false" placeholder="Paste the full chara/human/… iris path">
+<details><summary>Required texture paths</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="textures"></pre>Keep the source textures enabled. The exported pack contains materials only.</details></section>
+<section><b>02　Default emission</b><p>Every export includes the five calibrated colors, softer variants, zero emission, the source values and a custom slot. Appearance depends on the source artwork and mask.</p>
+<select aria-label="Default preset" id="preset"></select>
+<label><span id="dot"></span>Custom RGB · material values</label><div id="colors"></div>
+</section><button disabled id="build">Export Iris Core .pmp</button><p id="result" role="status"></p></main>
+<script>
+const $=id=>document.getElementById(id), enc=s=>new TextEncoder().encode(s), ID=0x38a64362
+function inspect(a){
+ const d=new DataView(a.buffer),u=i=>d.getUint16(i,true),v=i=>d.getUint32(i,true)
+ if(a.length<32||u(4)!==a.length)throw Error('Expected an uncompressed FFXIV material.')
+ const st=16+4*(a[12]+a[13]+a[14]),end=st+u(8),sh=st+u(10),h=end+a[15]+u(6)
+ if(sh>=end||h+12>a.length||new TextDecoder().decode(a.slice(sh,end)).split('\0')[0]!=='iris.shpk')throw Error('This material does not use iris.shpk.')
+ const start=h+12+8*u(h+2),size=u(h),data=start+8*u(h+4)+12*u(h+6)
+ if(data+size!==a.length)throw Error('Unexpected material layout. Use the original exported file.')
+ let at=-1
+ for(let p=start;p<start+8*u(h+4);p+=8){
+ const off=u(p+4),len=u(p+6)
+ if(off+len>size)throw Error('Invalid constant range.')
+ if(v(p)===0x8f6498d1)throw Error('Old ALum material detected. Choose your current Dawntrail material.')
+ if(v(p)===ID){if(at>=0||len!==12||off%4)throw Error('Unexpected emissive parameter layout.');at=data+off}
+ }
+ if(at<0)throw Error('No editable g_EmissiveColor entry. Choose a compatible iris material.')
+ const rgb=[0,4,8].map(i=>d.getFloat32(at+i,true))
+ if(!rgb.every(Number.isFinite))throw Error('Invalid glow values.')
+ return {at,rgb}
+}
+function zip(entries){
+ const pieces=[],central=[];let pos=0
+ const u=n=>[n&255,n>>>8&255],l=n=>[...u(n),...u(n>>>16)]
+ for(const [name,bytes] of entries){
+ let crc=-1;for(let x of bytes){crc^=x;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ const fn=enc(name),base=[...u(20),...u(0),...u(0),...u(0),...u(33),...l(~crc),...l(bytes.length),...l(bytes.length),...u(fn.length),0,0]
+ const head=new Uint8Array([80,75,3,4,...base,...fn]);pieces.push(head,bytes)
+ central.push(80,75,1,2,20,0,...base,...Array(10).fill(0),...l(pos),...fn);pos+=head.length+bytes.length
+ }
+ return new Blob([...pieces,new Uint8Array(central),new Uint8Array([80,75,5,6,0,0,0,0,...u(entries.length),...u(entries.length),...l(central.length),...l(pos),0,0])],{type:'application/octet-stream'})
+}
+const palette=[["Jade", [0.034, 0.23, 0.12]], ["Emerald Lime", [0.099, 0.242, 0.027]], ["Teal Mint", [0.031, 0.214, 0.169]], ["Blue Violet", [0, 0.136, 0.548]], ["Amber", [0.6669999957084656, 0.0772600844502449, 0.03558705374598503]]]
+let source,offset,seq=0
+const choices=[...palette,...palette.map(([name,a])=>[name+' Soft',a.map(v=>v*.65)]),['Zero emission',[0,0,0]],['Source',null],['Custom',null]]
+choices.forEach(([n],i)=>$('preset').add(new Option(n,i)))
+const fields=['Red','Green','Blue'].map((name,i)=>{
+ const l=document.createElement('label'),f=document.createElement('input')
+ l.textContent=name;f.type='number';f.min=0;f.max=1;f.step='any';f.required=true;f.value=palette[0][1][i];l.append(f);$('colors').append(l)
+ f.oninput=()=>{$('preset').value=12;swatch()};return f})
+function swatch(){$('dot').style.background='rgb('+fields.map(f=>Math.round(f.value*255)).join(',')+')'}
+swatch()
+function load(a,path){
+ const info=inspect(a);offset=info.at;source=a
+ $('path').value=path;$('state').textContent='Loaded · verify the game path'+' · iris.shpk'
+ $('textures').textContent=(new TextDecoder().decode(a).match(/chara\/[^\0]+?\.tex/g)||[]).join('\n')
+ $('build').disabled=false;$('result').textContent=''
+}
+$('reset').onclick=()=>{seq++;$('file').value='';source=null;$('build').disabled=true;for(const id of ['state','textures','result'])$(id).textContent='';$('path').value='';$('preset').value=0;fields.forEach((f,i)=>f.value=palette[0][1][i]);swatch()}
+$('reset').click()
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return
+ const token=++seq;source=null;$('build').disabled=true;$('path').value='';$('textures').textContent='';$('result').textContent=''
+ try{
+ if(f.size>65535)throw Error('Use a single uncompressed material.')
+ const a=new Uint8Array(await f.arrayBuffer());if(token!==seq)return
+ const n=f.name.toLowerCase(),m=n.match(/^mt_(c\d{4})(f\d{4})_iri_[a-z0-9]+\.mtrl$/)
+ load(a,m?'chara/human/'+m[1]+'/obj/face/'+m[2]+'/material/'+n:'' )
+ }catch(e){if(token===seq)$('state').textContent=e.message}
+}
+$('build').onclick=()=>{
+ const path=$('path').value.trim().toLowerCase().replaceAll('\\','/')
+ const m=path.match(/^chara\/human\/(c\d{4})\/obj\/face\/(f\d{4})\/material\/(?:v\d{4}\/)?mt_\1\2_iri_[a-z0-9]+\.mtrl$/)
+ if(!m){$('result').textContent='Check the iris path and matching face codes.';return}
+ if(fields.some(f=>!f.reportValidity()))return
+ const tag=path.split('/').pop().slice(0,-5),entries=[],json=(k,v)=>entries.push([k+'.json',enc(JSON.stringify(v,null,2))])
+ const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
+ json('meta',{FileVersion:3,Name:'Xela Luminis - Iris Core '+tag,Author:'Xela Shade',Description:'Keep source textures enabled. '+path,Version:'0.4.0',Website:'',ModTags:[]})
+ json('default_mod',base)
+ json('group_001_glow',{Version:0,Name:'Emission',Description:'Only g_EmissiveColor changes. Soft uses 65% RGB.',Priority:0,Type:'Single',DefaultSettings:Number($('preset').value),Options:choices.map(([Name,rgb],i)=>{
+ const f='materials/iris'+i+'.mtrl',a=source.slice()
+ if(Name==='Custom')rgb=fields.map(x=>Number(x.value))
+ if(rgb)rgb.forEach((x,j)=>new DataView(a.buffer).setFloat32(offset+4*j,x,true))
+ entries.push([f,a]);return {...base,Name,Files:{[path]:f}}
+ })})
+ const link=document.createElement('a');link.href=URL.createObjectURL(zip(entries));link.download='Xela-Luminis-Core-'+tag+'.pmp';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);$('result').textContent='Exported '+link.download+' · '+choices[$('preset').value][0]
+}
+</script></html>
