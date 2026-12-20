@@ -1,4 +1,4 @@
-# Adaptive Lab v0.6 (0.6.0-alpha.1)
+# Adaptive Lab v0.6a (0.6.0-alpha.2)
 
 Private in-game experiment. The repository contains a generator only. Supply your own unmodified unpacked DX11 iris.shpk. The generated PMP contains modified game data and belongs outside the public repo.
 
@@ -25,11 +25,19 @@ On Windows with Python 3.10+ and Tk, run `py research/pick_color.py` from the up
 
 The CLI example adds ruby red (#FF2040) as Custom. Omit --rgb for Neutral (white) and Windea (#12FF82) only. Duplicate colors are skipped. Each color has all four strengths in one dropdown because every selection redirects the same shader path. Original and grayscale remain available.
 
-The shader converts sRGB to linear RGB and blends lighting toward that target before the original pigment multiply and additive term. This simulates colored emission. Some channels can darken. Black suppresses light, so use Original to disable the effect. Pigment, scene lighting and post-processing can shift the displayed hue. The Neutral shaders reproduce v0.5b.
+The shader converts sRGB to linear RGB and blends lighting toward that target before the original pigment multiply and additive term. This simulates colored emission. Some channels can darken. Black suppresses light, so use Original to disable the effect. Pigment, scene lighting and post-processing can shift the displayed hue. The Neutral Full eye shaders reproduce v0.5b.
+
+## Sclera coverage
+
+Choose a pair in Eye glow, for example Full eye | Windea 100% and Iris only | Windea 100%. All colors and strengths include both choices. The shader path is shared, so one dropdown controls area, color and strength together.
+
+- Full eye preserves the v0.6 shader. The sclera can pick up the same tint as the iris.
+- Iris only is an experimental radius mask. The shader captures the radius used for the native UV remap, then multiplies the adaptive weight by clamp(10 - 10 × radius, 0, 1). This leaves the original lighting outside radius 1 and feathers the last 10% inside the boundary. Custom iris sizes may leave spill or a narrow ring. Existing material emission remains active.
+- Test with ReShade off. Hold camera and lighting fixed. Compare Original, Full eye and Iris only at the same color and strength. Look sideways to expose the sclera. Compare the inner and outer corners against Original, then repeat in brighter light.
 
 ## Intensity presets
 
-Import v0.6 separately and disable all previous Adaptive Lab versions in the test collection. The default Original option leaves the shader path untouched. Choose one option in Iris lab.
+Import v0.6a separately and disable all previous Adaptive Lab versions in the test collection. The default Original option leaves the shader path untouched. Choose one option in Eye glow.
 
 | Preset | Fraction of v0.5a compensation |
 | --- | ---: |
@@ -50,6 +58,6 @@ Use a separate test collection with default eyes, no other iris shader or materi
 
 ## Scope
 
-The generator directly rewrites existing Shader Model 5 instructions. It adds one temporary register per matched program, rebuilds metadata and checksums, and preserves the existing shader interfaces. It has no per-material opt-in, coverage mask or separate eye color setting. The adaptive mode retains the original additive term. The signal mode deliberately replaces the selected RGB multiply-add for visualization. Both modes affect all matched pixels.
+The generator directly rewrites existing Shader Model 5 instructions. It adds one temporary register per matched program, rebuilds metadata and checksums, and preserves the existing shader interfaces. It has no per-material opt-in or separate left and right eye settings. The adaptive mode retains the original additive term. The signal mode deliberately replaces the selected RGB multiply-add for visualization. The coverage mask applies only to Iris only presets.
 
 Local checks cover the archive, directory offsets, resource declarations, instruction structure and synthetic math. Direct3D acceptance, Penumbra loading and visual behavior still require in-game testing. No release compatibility is claimed.

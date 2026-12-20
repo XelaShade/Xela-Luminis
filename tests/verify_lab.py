@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'research'))
-from build_lab import GAME_PATH, read, require, replacement, choices
+from build_lab import GAME_PATH, read, require, replacement, choices, coverage
 from dxbc import checksum
 from probe import instructions, locate
 
@@ -47,10 +47,11 @@ def verify(source, pack):
         custom = meta['Name'].split(' #')[1] if ' #' in meta['Name'] else None
         modes = list(choices(custom))[1:]
         require(group['Type']=='Single', 'Choose a single shader')
-        for option, (name, mode, color) in zip(group['Options'][1:], modes, strict=True):
+        for option, (name, mode, color, iris) in zip(group['Options'][1:], modes, strict=True):
             require(option['Name']==name, 'Preset label')
             extra = 1 if mode=='signal' else 4 if mode=='radiant' else 5
-            require(option['Files'][GAME_PATH]==f'shaders/{color}_{mode}.shpk', 'Preset order')
+            extra += int(iris)
+            require(option['Files'][GAME_PATH]==f'shaders/{color}_{mode}_{int(iris)}.shpk', 'Preset order')
             require(list(option['Files']) == [GAME_PATH], 'Redirects')
             data = z.read(option['Files'][GAME_PATH])
             require(data[read(data,20):] == source[read(source,20):], 'String table')
@@ -68,10 +69,13 @@ def verify(source, pack):
                 [(_, j, *_)] = list(locate(before))
                 [d] = [n for n, op in enumerate(before) if op[0]==0x02000068]
                 require(after[d][1]==before[d][1]+1, 'Scratch register')
+                if iris:
+                    at, expected_mask = coverage(before, before[d][1])
+                    require(after.pop(at)==expected_mask, 'Radius capture')
                 require(before[:d]==after[:d] and before[d+1:j]==after[d+1:j]
                         and before[j+1:]==after[j+1+extra:], 'Unrelated instruction change')
                 require(after[j+extra][1:3]==before[j][1:3], 'Destination')
-                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode,color),
+                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode,color,iris),
                         'Incorrect preset instructions')
                 if extra>=4:
                     require(after[j+extra][5:]==before[j][5:], 'Tint or addend')

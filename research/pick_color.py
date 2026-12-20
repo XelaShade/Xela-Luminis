@@ -21,14 +21,14 @@ def main():
     if rgb in (WINDEA, 'FFFFFF'):
         messagebox.showinfo('Already included', 'This color is included in the base palette.')
     output = filedialog.asksaveasfilename(title='Choose a NEW private pack filename',
-        initialfile=f'Xela-Luminis-v0.6-{rgb}.pmp', defaultextension='.pmp',
+        initialfile=f'Xela-Luminis-v0.6a-{rgb}.pmp', defaultextension='.pmp',
         filetypes=[('Penumbra pack', '*.pmp')])
     if not output:
         return
     if Path(output).exists():
         messagebox.showerror('File exists', 'Choose a fresh filename. No file was changed.')
         return
-    root.title('Xela Luminis v0.6')
+    root.title('Xela Luminis v0.6a')
     root.protocol('WM_DELETE_WINDOW', lambda: None)
     tk.Label(root, text=f'Building #{rgb} and the base palette…', padx=30, pady=24).pack()
     root.deiconify()

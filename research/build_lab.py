@@ -58,7 +58,17 @@ def target_rgb(color):
     return tuple(linear(v/255) for v in bytes.fromhex(parse_color(color)))
 
 
-def replacement(original, temp, mode, color='FFFFFF'):
+def coverage(ops, temp):
+    # Capture the radius just before the native UV remapping branch.
+    [at] = [i for i, row in enumerate(ops) if i >= 3 and row[0] == 0x07000031
+            and row[5:] == literal(1) and [v[0]&2047 for v in ops[i-3:i]] == [75,52,14]]
+    radius = ops[at][3:5]
+    require(radius[0] in (0x10002a, 0x10003a), 'Unknown radius operand')
+    # Feather from 0.90 to 1.00. Scratch.x is free until the RGB blend.
+    return at, instruction(50 | 8192, 0x100012, temp, *radius, *literal(-10), *literal(10))
+
+
+def replacement(original, temp, mode, color='FFFFFF', iris=False):
     # Operate at the RGB MAD so the original tint, lighting and addend
     # are still live. Recompute luminance before the native floor of 1.
     light = original[3:5]
@@ -79,6 +89,8 @@ def replacement(original, temp, mode, color='FFFFFF'):
     # Scale after saturation. Keep the original Radiant instruction stream.
     if STRENGTH[mode] != 1:
         rows.append(instruction(56, *w, *scalar, *literal(STRENGTH[mode])))
+    if iris:
+        rows.append(instruction(56, *w, *scalar, 0x10000A, temp))
     rows.extend([
         instruction(50, *scratch, *light, *vector(-1), *target),
         instruction(50, *scratch, *rgb, *broadcast, *light),
@@ -87,7 +99,7 @@ def replacement(original, temp, mode, color='FFFFFF'):
     return rows
 
 
-def rewrite(container, mode, color):
+def rewrite(container, mode, color, iris):
     require(checksum(container) == container[4:20], 'Original DXBC checksum mismatch')
     offsets = struct.unpack_from('<5I', container, 32)
     require(read(container, 28) == 5 and [container[i:i+4] for i in offsets] ==
@@ -102,8 +114,12 @@ def rewrite(container, mode, color):
     require(temp == read(container, stats+12) and temp < 32 and declaration < i,
             'Unexpected temporary registers')
     ops[declaration] = (0x02000068, temp+1)
-    inserted = replacement(ops[j], temp, mode, color)
+    inserted = replacement(ops[j], temp, mode, color, iris)
     ops[j:j+1] = inserted
+    if iris:
+        at, mask = coverage(ops, temp)
+        require(declaration < at < i, 'Radius outside expected range')
+        ops.insert(at, mask)
     words = [word for op in ops for word in op]
     body = struct.pack(f'<{len(words)+2}I', read(chunk, 0), len(words)+2, *words)
     require(list(instructions(body)) == ops, 'Instruction length mismatch')
@@ -112,14 +128,14 @@ def rewrite(container, mode, color):
     put(out, 24, len(out))
     put(out, 48, stats)
     put(out, code+4, len(body))
-    for field, change in ((0,len(inserted)-1), (1,1), (4,len(inserted)-1)):
+    for field, change in ((0,len(inserted)-1+int(iris)), (1,1), (4,len(inserted)-1+int(iris))):
         at = stats + 8 + 4*field
         put(out, at, read(out, at)+change)
     out[4:20] = checksum(out)
     return bytes(out)
 
 
-def build(data, mode, color):
+def build(data, mode, color, iris=False):
     require(hashlib.sha256(data).hexdigest() == REFERENCE,
             'Unknown iris.shpk revision. Use probe.py to review it separately.')
     code, strings = struct.unpack_from('<II', data, 16)
@@ -137,7 +153,7 @@ def build(data, mode, color):
         [ref] = [m.start() for m in re.finditer(re.escape(pair), data[:code])]
         part = data[pos:pos+size]
         if index in hits:
-            part = rewrite(part, mode, color)
+            part = rewrite(part, mode, color, iris)
         struct.pack_into('<II', out, ref, len(out)-code, len(part))
         out.extend(part)
     put(out, 20, len(out))
@@ -148,36 +164,38 @@ def build(data, mode, color):
 
 
 def choices(custom=None):
-    yield 'Original - pass through', None, None
-    yield 'Lighting signal - grayscale', 'signal', 'FFFFFF'
+    yield 'Original - pass through', None, None, False
+    yield 'Lighting signal - grayscale', 'signal', 'FFFFFF', False
     palette = [('Neutral', 'FFFFFF'), ('Windea', WINDEA)]
     if custom and parse_color(custom) not in ('FFFFFF', WINDEA):
         palette.append(('Custom', parse_color(custom)))
     for name, color in palette:
         for mode, scale in STRENGTH.items():
-            yield f'{name} - {mode.title()} {scale:.0%}', mode, color
+            for iris in (False, True):
+                area = 'Iris only' if iris else 'Full eye'
+                yield f'{area} | {name} {scale:.0%}', mode, color, iris
 
 
 def package(source, destination, custom=None):
     data = source.read_bytes()
     modes = list(choices(custom))
     base = dict(Name='', Description='', Priority=0, Files={}, FileSwaps={}, Manipulations=[])
-    group = dict(Version=0, Name='Iris lab', Description='Use a separate test collection.',
+    group = dict(Version=0, Name='Eye glow', Description='Use a separate test collection.',
                  Priority=0, Type='Single', DefaultSettings=0, Options=[])
-    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab v0.6', Author='Xela Shade',
-                Version='0.6.0-alpha.1', Website='', ModTags=[],
+    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab v0.6a', Author='Xela Shade',
+                Version='0.6.0-alpha.2', Website='', ModTags=[],
                 Description='Experimental global iris shader for one version. Test alone. No texture or material edits.')
     if custom:
         meta['Name'] += ' #' + parse_color(custom)
     require(hashlib.sha256(data).hexdigest() == REFERENCE, 'Unknown shader revision')
     with zipfile.ZipFile(destination, 'x', zipfile.ZIP_DEFLATED) as archive:
-        for name, mode, color in modes:
+        for name, mode, color, iris in modes:
             files = {}
             if mode:
-                path = f'shaders/{color}_{mode}.shpk'
-                archive.writestr(path, build(data, mode, color))
+                path = f'shaders/{color}_{mode}_{int(iris)}.shpk'
+                archive.writestr(path, build(data, mode, color, iris))
                 files[GAME_PATH] = path
-            group['Options'].append(dict(base, Name=name, Files=files, Description=(f"sRGB #{color}" if mode in STRENGTH else "")))
+            group['Options'].append(dict(base, Name=name, Files=files, Description=(f"{mode.title()} / #{color} / " + ("Experimental radius mask" if iris else "Includes sclera") if mode in STRENGTH else "")))
         for filename, value in [('meta',meta),('default_mod',base),('group_001_lab',group)]:
             archive.writestr(filename+'.json', json.dumps(value, indent=2))
 
