@@ -42,7 +42,23 @@ def instruction(code, *args):
 STRENGTH = {"natural": .35, "subtle": .60, "balanced": .80, "radiant": 1.0}
 
 
-def replacement(original, temp, mode):
+WINDEA = "12FF82"
+
+
+def parse_color(value):
+    if not re.fullmatch(r'#?[0-9a-fA-F]{6}', value):
+        raise argparse.ArgumentTypeError('Use six hex digits, e.g. 12FF82')
+    return value.lstrip('#').upper()
+
+
+def target_rgb(color):
+    # Convert the sRGB picker value to a linear shader target.
+    def linear(v):
+        return v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4
+    return tuple(linear(v/255) for v in bytes.fromhex(parse_color(color)))
+
+
+def replacement(original, temp, mode, color='FFFFFF'):
     # Operate at the RGB MAD so the original tint, lighting and addend
     # are still live. Recompute luminance before the native floor of 1.
     light = original[3:5]
@@ -57,20 +73,21 @@ def replacement(original, temp, mode):
         return rows + [instruction(56, *original[1:3], *broadcast, *vector(.5))]
     require(mode in STRENGTH, 'Unknown mode')
     # t = saturate(0.45 - 0.30*L)
-    # light' = (1-light)*t + light
+    # light' = (target-light)*t + light
+    target = (0x4002, *(literal(v)[1] for v in target_rgb(color)), literal(1)[1])
     rows.append(instruction(50 | 0x2000, *w, *scalar, *literal(-.30), *literal(.45)))
     # Scale after saturation. Keep the original Radiant instruction stream.
     if STRENGTH[mode] != 1:
         rows.append(instruction(56, *w, *scalar, *literal(STRENGTH[mode])))
     rows.extend([
-        instruction(50, *scratch, *light, *vector(-1), *vector(1)),
+        instruction(50, *scratch, *light, *vector(-1), *target),
         instruction(50, *scratch, *rgb, *broadcast, *light),
         instruction(50, *original[1:3], *rgb, *original[5:]),
     ])
     return rows
 
 
-def rewrite(container, mode):
+def rewrite(container, mode, color):
     require(checksum(container) == container[4:20], 'Original DXBC checksum mismatch')
     offsets = struct.unpack_from('<5I', container, 32)
     require(read(container, 28) == 5 and [container[i:i+4] for i in offsets] ==
@@ -85,7 +102,7 @@ def rewrite(container, mode):
     require(temp == read(container, stats+12) and temp < 32 and declaration < i,
             'Unexpected temporary registers')
     ops[declaration] = (0x02000068, temp+1)
-    inserted = replacement(ops[j], temp, mode)
+    inserted = replacement(ops[j], temp, mode, color)
     ops[j:j+1] = inserted
     words = [word for op in ops for word in op]
     body = struct.pack(f'<{len(words)+2}I', read(chunk, 0), len(words)+2, *words)
@@ -102,7 +119,7 @@ def rewrite(container, mode):
     return bytes(out)
 
 
-def build(data, mode):
+def build(data, mode, color):
     require(hashlib.sha256(data).hexdigest() == REFERENCE,
             'Unknown iris.shpk revision. Use probe.py to review it separately.')
     code, strings = struct.unpack_from('<II', data, 16)
@@ -120,7 +137,7 @@ def build(data, mode):
         [ref] = [m.start() for m in re.finditer(re.escape(pair), data[:code])]
         part = data[pos:pos+size]
         if index in hits:
-            part = rewrite(part, mode)
+            part = rewrite(part, mode, color)
         struct.pack_into('<II', out, ref, len(out)-code, len(part))
         out.extend(part)
     put(out, 20, len(out))
@@ -130,25 +147,37 @@ def build(data, mode):
     return bytes(out)
 
 
-def package(source, destination):
+def choices(custom=None):
+    yield 'Original - pass through', None, None
+    yield 'Lighting signal - grayscale', 'signal', 'FFFFFF'
+    palette = [('Neutral', 'FFFFFF'), ('Windea', WINDEA)]
+    if custom and parse_color(custom) not in ('FFFFFF', WINDEA):
+        palette.append(('Custom', parse_color(custom)))
+    for name, color in palette:
+        for mode, scale in STRENGTH.items():
+            yield f'{name} - {mode.title()} {scale:.0%}', mode, color
+
+
+def package(source, destination, custom=None):
     data = source.read_bytes()
-    modes = [('Original - pass through', None), ('Lighting signal - grayscale', 'signal'),
-             *((f'{key.title()} - {scale:.0%}', key) for key, scale in STRENGTH.items())]
+    modes = list(choices(custom))
     base = dict(Name='', Description='', Priority=0, Files={}, FileSwaps={}, Manipulations=[])
     group = dict(Version=0, Name='Iris lab', Description='Use a separate test collection.',
                  Priority=0, Type='Single', DefaultSettings=0, Options=[])
-    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab v0.5b', Author='Xela Shade',
-                Version='0.5.0-alpha.2', Website='', ModTags=[],
+    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab v0.6', Author='Xela Shade',
+                Version='0.6.0-alpha.1', Website='', ModTags=[],
                 Description='Experimental global iris shader for one version. Test alone. No texture or material edits.')
-    variants = {m:build(data,m) for _,m in modes if m}
+    if custom:
+        meta['Name'] += ' #' + parse_color(custom)
+    require(hashlib.sha256(data).hexdigest() == REFERENCE, 'Unknown shader revision')
     with zipfile.ZipFile(destination, 'x', zipfile.ZIP_DEFLATED) as archive:
-        for name, mode in modes:
+        for name, mode, color in modes:
             files = {}
             if mode:
-                path = f'shaders/{mode}.shpk'
-                archive.writestr(path, variants[mode])
+                path = f'shaders/{color}_{mode}.shpk'
+                archive.writestr(path, build(data, mode, color))
                 files[GAME_PATH] = path
-            group['Options'].append(dict(base, Name=name, Files=files))
+            group['Options'].append(dict(base, Name=name, Files=files, Description=(f"sRGB #{color}" if mode in STRENGTH else "")))
         for filename, value in [('meta',meta),('default_mod',base),('group_001_lab',group)]:
             archive.writestr(filename+'.json', json.dumps(value, indent=2))
 
@@ -157,5 +186,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('shader', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--rgb', type=parse_color, help='Additional sRGB hex color, e.g. FF2040')
     args = parser.parse_args()
-    package(args.shader, args.output)
+    package(args.shader, args.output, args.rgb)

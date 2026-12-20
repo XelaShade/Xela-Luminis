@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'research'))
-from build_lab import GAME_PATH, read, require, replacement
+from build_lab import GAME_PATH, read, require, replacement, choices
 from dxbc import checksum
 from probe import instructions, locate
 
@@ -43,10 +43,14 @@ def verify(source, pack):
         base = json.loads(z.read('default_mod.json'))
         require(not base['Files'] and group['DefaultSettings']==0 and
                 not group['Options'][0]['Files'], 'Default should pass through')
-        modes = ['signal','natural','subtle','balanced','radiant']
+        meta = json.loads(z.read('meta.json'))
+        custom = meta['Name'].split(' #')[1] if ' #' in meta['Name'] else None
+        modes = list(choices(custom))[1:]
         require(group['Type']=='Single', 'Choose a single shader')
-        for option, mode, extra in zip(group['Options'][1:], modes, (1,5,5,5,4), strict=True):
-            require(option['Files'][GAME_PATH]==f'shaders/{mode}.shpk', 'Preset order')
+        for option, (name, mode, color) in zip(group['Options'][1:], modes, strict=True):
+            require(option['Name']==name, 'Preset label')
+            extra = 1 if mode=='signal' else 4 if mode=='radiant' else 5
+            require(option['Files'][GAME_PATH]==f'shaders/{color}_{mode}.shpk', 'Preset order')
             require(list(option['Files']) == [GAME_PATH], 'Redirects')
             data = z.read(option['Files'][GAME_PATH])
             require(data[read(data,20):] == source[read(source,20):], 'String table')
@@ -67,7 +71,7 @@ def verify(source, pack):
                 require(before[:d]==after[:d] and before[d+1:j]==after[d+1:j]
                         and before[j+1:]==after[j+1+extra:], 'Unrelated instruction change')
                 require(after[j+extra][1:3]==before[j][1:3], 'Destination')
-                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode),
+                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode,color),
                         'Incorrect preset instructions')
                 if extra>=4:
                     require(after[j+extra][5:]==before[j][5:], 'Tint or addend')

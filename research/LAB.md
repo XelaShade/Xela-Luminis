@@ -1,4 +1,4 @@
-# Adaptive Lab v0.5b (0.5.0-alpha.2)
+# Adaptive Lab v0.6 (0.6.0-alpha.1)
 
 Private in-game experiment. The repository contains a generator only. Supply your own unmodified unpacked DX11 iris.shpk. The generated PMP contains modified game data and belongs outside the public repo.
 
@@ -7,7 +7,7 @@ Private in-game experiment. The repository contains a generator only. Supply you
 Run from the project root with Python 3.10 or newer. Choose a new output filename for each build.
 
 ```sh
-python3 research/build_lab.py /path/to/iris.shpk lab.pmp
+python3 research/build_lab.py /path/to/iris.shpk lab.pmp --rgb FF2040
 python3 tests/verify_lab.py /path/to/iris.shpk lab.pmp
 ```
 
@@ -19,9 +19,17 @@ ea385c20a5868019c1389a14b1588f2fafa0d8848575b2a3df7bc2d51116ef13
 
 If it differs, stop and review the new package with probe.py. Never substitute a hash to force compatibility.
 
+## Color selection
+
+On Windows with Python 3.10+ and Tk, run `py research/pick_color.py` from the updated repository. Choose the clean shader, a color and a new output file outside the repo. Wait for the success dialog. Verify the resulting pack with `py tests/verify_lab.py "path/to/iris.shpk" "path/to/output.pmp"`.
+
+The CLI example adds ruby red (#FF2040) as Custom. Omit --rgb for Neutral (white) and Windea (#12FF82) only. Duplicate colors are skipped. Each color has all four strengths in one dropdown because every selection redirects the same shader path. Original and grayscale remain available.
+
+The shader converts sRGB to linear RGB and blends lighting toward that target before the original pigment multiply and additive term. This simulates colored emission. Some channels can darken. Black suppresses light, so use Original to disable the effect. Pigment, scene lighting and post-processing can shift the displayed hue. The Neutral shaders reproduce v0.5b.
+
 ## Intensity presets
 
-Import v0.5b separately and disable v0.5a in the test collection. The default Original option leaves the shader path untouched. Choose one option in Iris lab.
+Import v0.6 separately and disable all previous Adaptive Lab versions in the test collection. The default Original option leaves the shader path untouched. Choose one option in Iris lab.
 
 | Preset | Fraction of v0.5a compensation |
 | --- | ---: |
@@ -30,7 +38,7 @@ Import v0.5b separately and disable v0.5a in the test collection. The default Or
 | Balanced | 80% |
 | Radiant | 100% |
 
-Radiant uses the original Adaptive Mild instructions. The three lower settings multiply the blend weight after clamping. The percentages describe the lighting adjustment. Final pixel brightness depends on lighting, pigment, existing emission and downstream shading.
+Neutral Radiant uses the original Adaptive Mild instructions. The three lower settings multiply the blend weight after clamping. The percentages describe the lighting adjustment. Final pixel brightness depends on lighting, pigment, existing emission and downstream shading.
 
 ## Test protocol
 
@@ -38,7 +46,7 @@ Use a separate test collection with default eyes, no other iris shader or materi
 
 1. Original passes through with zero redirects. Capture a baseline in bright light and in shade.
 2. Lighting signal writes half the raw candidate luminance to all three RGB channels at the chosen stage. Compare the same two scenes. Later shading may tint the view. A flat or unchanged result needs investigation.
-3. Each preset blends the candidate light toward white with weight strength × clamp(0.45 - 0.30 × luminance, 0, 1). With ReShade off, compare Original, Natural, Subtle, Balanced and Radiant in that order in Ultima Thule. Repeat in direct sunlight and indoors. Record pupil detail, unwanted brightening and changes outside the iris.
+3. Each preset blends the candidate light toward the chosen linear RGB target with weight strength × clamp(0.45 - 0.30 × luminance, 0, 1). With ReShade off in Ultima Thule, compare Original, Neutral Balanced, Windea Balanced and Custom Balanced. Then compare the four Windea strengths. Repeat in direct sunlight and indoors. Record pupil detail, unwanted brightening and changes outside the iris.
 
 ## Scope
 

@@ -4,7 +4,7 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 **Working tool** — [Iris Builder](builder/index.html) generates a Penumbra material pack for one compatible face. It runs locally in a browser and keeps the original texture references.
 
-**Experimental** — [Adaptive lighting](research/README.md) reconstructs one brightness-dependent stage of Atramentum Luminis. The reference has CPU arithmetic tests. The [Adaptive Lab](research/LAB.md) generates a version-specific shader test pack locally. Version 0.5b adds Natural, Subtle, Balanced and Radiant. Radiant preserves the v0.5a Adaptive Mild shader. The new strengths await in-game testing.
+**Experimental** — [Adaptive lighting](research/README.md) reconstructs one brightness-dependent stage of Atramentum Luminis. The reference has CPU arithmetic tests. The [Adaptive Lab](research/LAB.md) generates a version-specific shader test pack locally. Version 0.6 adds a Windea emerald target and an optional custom RGB target at four strengths. See [build and test instructions](research/LAB.md) for the desktop color picker. Colored variants await in-game testing.
 
 ## Try the builder
 
