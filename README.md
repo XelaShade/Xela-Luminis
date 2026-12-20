@@ -6,6 +6,8 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 **Experimental** — [Adaptive lighting](research/README.md) reconstructs one brightness-dependent stage of Atramentum Luminis. The reference has CPU arithmetic tests. The [Adaptive Lab](research/LAB.md) generates a version-specific shader test pack locally. Version 0.6a pairs Full eye and experimental Iris only coverage for each strength. The palette includes a Windea emerald target and an optional custom RGB target at four strengths. See [build and test instructions](research/LAB.md) for the desktop color picker. The iris boundary needs in-game verification on each eye design.
 
+**Dual Lab v0.6b** — [Build a two-color pack](research/DUAL.md) with separate iris and sclera strengths. The experimental shader applies to the shared eye shader path. In-game testing is pending.
+
 ## Try the builder
 
 1. Download the source and open `builder/index.html` locally in a modern browser.

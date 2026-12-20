@@ -23,7 +23,7 @@ def execute(rows, regs):
                 args.append(vals * (4//count))
             else:
                 values = regs[next(operands)]
-                assert token in (0x10000a, 0x10002a, 0x10003a, 0x100ff6, XYZ, 0x100796)
+                assert token in (0x100006, 0x100556, 0x10000a, 0x10002a, 0x10003a, 0x100ff6, XYZ, 0x100796)
                 args.append([values[(token >> 4)&3] if token & 15 == 10 else
                              values[(token >> (4+2*k)) & 3] for k in range(4)])
         for k in range(4):
@@ -72,3 +72,26 @@ for _, mode, color, iris in list(choices('FF2040'))[1:]:
                     assert math.isclose(regs[output][k],expected,abs_tol=2e-6)
 assert len(checksum(bytes(80))) == 16
 print(f'{cases:,} synthetic lab cases passed')
+
+from dual import PRESETS
+dual_cases = 0
+for _,a,i,b,s in PRESETS + [('test','123456',29,'AABBCC',71),('zero','FFFFFF',0,'FFFFFF',0)]:
+    for m in [0,.125,.5,.875,1]:
+        for n in [0,.15,.8,1,2,4]:
+            light = [n,n*.7,n*.4,.55]
+            for swizzle in [XYZ,0x100796]:
+                for output in range(4):
+                    original = (0x09000032,0x100072,output,XYZ,0,swizzle,1,XYZ,2)
+                    regs = [light[:],pigment[:],base[:],[0]*4,[m,0,0,0],[0]*4]
+                    alpha = regs[output][3]
+                    execute(replacement(original,4,(a,i,b,s),a,True),regs)
+                    assert regs[output][3]==alpha
+                    luma = sum(x*y for x,y in zip(light,[.29891,.58661,.11448]))
+                    response = min(1,max(0,.45-.3*luma))
+                    for k,x in enumerate(light[:3]):
+                        left = x + (target_rgb(a)[k]-x)*response*i/100
+                        right = x + (target_rgb(b)[k]-x)*response*s/100
+                        want = (left*m+right*(1-m))*pigment[k+(swizzle!=XYZ)]+base[k]
+                        assert math.isclose(regs[output][k],want,abs_tol=2e-6)
+                    dual_cases += 1
+print(f'{dual_cases:,} dual lighting cases passed')

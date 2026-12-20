@@ -45,13 +45,28 @@ def verify(source, pack):
                 not group['Options'][0]['Files'], 'Default should pass through')
         meta = json.loads(z.read('meta.json'))
         custom = meta['Name'].split(' #')[1] if ' #' in meta['Name'] else None
-        modes = list(choices(custom))[1:]
+        dual = meta['Version']=='0.6.0-alpha.3'
+        if dual:
+            from dual import PRESETS
+            presets = PRESETS
+            if len(group['Options'])==2:
+                path = group['Options'][1]['Files'][GAME_PATH]
+                a,i,b,s = Path(path).stem.split('_')
+                presets = [(f'{a} {i}% / {b} {s}%',a,int(i),b,int(s))]
+            modes = [(label,(a,i,b,s),a,True) for label,a,i,b,s in presets]
+        else:
+            modes = list(choices(custom))[1:]
         require(group['Type']=='Single', 'Choose a single shader')
         for option, (name, mode, color, iris) in zip(group['Options'][1:], modes, strict=True):
             require(option['Name']==name, 'Preset label')
             extra = 1 if mode=='signal' else 4 if mode=='radiant' else 5
             extra += int(iris)
-            require(option['Files'][GAME_PATH]==f'shaders/{color}_{mode}_{int(iris)}.shpk', 'Preset order')
+            if dual:
+                extra = 6
+                path = 'shaders/'+'_'.join(map(str,mode))+'.shpk'
+            else:
+                path = f'shaders/{color}_{mode}_{int(iris)}.shpk'
+            require(option['Files'][GAME_PATH]==path, 'Preset order')
             require(list(option['Files']) == [GAME_PATH], 'Redirects')
             data = z.read(option['Files'][GAME_PATH])
             require(data[read(data,20):] == source[read(source,20):], 'String table')
@@ -68,7 +83,7 @@ def verify(source, pack):
                 after = list(instructions(other[b'SHEX']))
                 [(_, j, *_)] = list(locate(before))
                 [d] = [n for n, op in enumerate(before) if op[0]==0x02000068]
-                require(after[d][1]==before[d][1]+1, 'Scratch register')
+                require(after[d][1]==before[d][1]+(2 if dual else 1), 'Scratch register')
                 if iris:
                     at, expected_mask = coverage(before, before[d][1])
                     require(after.pop(at)==expected_mask, 'Radius capture')

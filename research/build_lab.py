@@ -81,6 +81,25 @@ def replacement(original, temp, mode, color='FFFFFF', iris=False):
     if mode == 'signal':
         # Output half luminance in RGB at this stage. Downstream effects remain.
         return rows + [instruction(56, *original[1:3], *broadcast, *vector(.5))]
+    if isinstance(mode, tuple):
+        require(iris, 'Dual lighting requires a radius')
+        a, i, b, s = mode
+        i, s = i/100, s/100
+        # Blend the two weighted light deltas using the saved mask in x.
+        # y holds the negative mixed strength. Read it before xyz is reused.
+        def rgb_const(vals):
+            return (0x4002, *(literal(v)[1] for v in vals), 0)
+        inner = [i*v for v in target_rgb(a)]
+        outer = [s*v for v in target_rgb(b)]
+        delta = rgb_const([u-v for u,v in zip(inner,outer)])
+        return rows + [
+            instruction(50 | 8192, *w, *scalar, *literal(-.30), *literal(.45)),
+            instruction(50, 0x100022,temp,0x10000A,temp,*literal(s-i),*literal(-s)),
+            instruction(50, 0x100072,temp+1, 0x100006,temp,*delta,*rgb_const(outer)),
+            instruction(50, *scratch, *light,0x100556,temp,XYZ,temp+1),
+            instruction(50, *scratch, *rgb,*broadcast,*light),
+            instruction(50, *original[1:3], *rgb, *original[5:]),
+        ]
     require(mode in STRENGTH, 'Unknown mode')
     # t = saturate(0.45 - 0.30*L)
     # light' = (target-light)*t + light
@@ -113,7 +132,9 @@ def rewrite(container, mode, color, iris):
     temp = ops[declaration][1]
     require(temp == read(container, stats+12) and temp < 32 and declaration < i,
             'Unexpected temporary registers')
-    ops[declaration] = (0x02000068, temp+1)
+    count = 2 if isinstance(mode, tuple) else 1
+    require(temp+count <= 32, "Register limit")
+    ops[declaration] = (0x02000068, temp+count)
     inserted = replacement(ops[j], temp, mode, color, iris)
     ops[j:j+1] = inserted
     if iris:
@@ -128,7 +149,7 @@ def rewrite(container, mode, color, iris):
     put(out, 24, len(out))
     put(out, 48, stats)
     put(out, code+4, len(body))
-    for field, change in ((0,len(inserted)-1+int(iris)), (1,1), (4,len(inserted)-1+int(iris))):
+    for field, change in ((0,len(inserted)-1+int(iris)), (1,count), (4,len(inserted)-1+int(iris))):
         at = stats + 8 + 4*field
         put(out, at, read(out, at)+change)
     out[4:20] = checksum(out)
