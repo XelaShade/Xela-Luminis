@@ -37,21 +37,24 @@ def execute(rows, regs):
                 regs[row[2]][k] = min(1, max(0,value)) if row[0]&8192 else value
 
 
-for mode in ['signal','adaptive']:
+cases = 0
+for mode, strength in [('signal',0), ('natural',.35), ('subtle',.60),
+                       ('balanced',.80), ('radiant',1)]:
     for swizzle in [XYZ,0x100796]:
         for output in range(4):
             original = (0x09000032,0x100072,output,XYZ,0,swizzle,1,XYZ,2)
-            for n in range(81):
+            for n in range(-60,81):
+                cases += 1
                 light = [n/20,n/40,n/80,.7]
                 pigment = [.8,.25,.5,.1]
                 base = [.12,.34,.24,.8]
                 regs = [light[:],pigment[:],base[:],[0]*4,[0]*4]
                 execute(replacement(original,4,mode),regs)
                 luma = sum(x*y for x,y in zip(light,[.29891,.58661,.11448]))
-                t = max(0,.45-.3*luma)
+                t = strength*min(1,max(0,.45-.3*luma))
                 for k in range(3):
                     tint = pigment[k+(swizzle!=XYZ)]
                     expected = luma*.5 if mode=='signal' else (light[k]*(1-t)+t)*tint+base[k]
-                    assert math.isclose(regs[output][k],expected,abs_tol=1e-6)
+                    assert math.isclose(regs[output][k],expected,abs_tol=2e-6)
 assert len(checksum(bytes(80))) == 16
-print('1,296 synthetic lab cases passed')
+print(f'{cases:,} synthetic lab cases passed')

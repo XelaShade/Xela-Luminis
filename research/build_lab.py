@@ -39,6 +39,9 @@ def instruction(code, *args):
     return ((len(args)+1) << 24 | code, *args)
 
 
+STRENGTH = {"natural": .35, "subtle": .60, "balanced": .80, "radiant": 1.0}
+
+
 def replacement(original, temp, mode):
     # Operate at the RGB MAD so the original tint, lighting and addend
     # are still live. Recompute luminance before the native floor of 1.
@@ -52,11 +55,14 @@ def replacement(original, temp, mode):
     if mode == 'signal':
         # Output half luminance in RGB at this stage. Downstream effects remain.
         return rows + [instruction(56, *original[1:3], *broadcast, *vector(.5))]
-    require(mode == 'adaptive', 'Unknown mode')
+    require(mode in STRENGTH, 'Unknown mode')
     # t = saturate(0.45 - 0.30*L)
     # light' = (1-light)*t + light
+    rows.append(instruction(50 | 0x2000, *w, *scalar, *literal(-.30), *literal(.45)))
+    # Scale after saturation. Keep the original Radiant instruction stream.
+    if STRENGTH[mode] != 1:
+        rows.append(instruction(56, *w, *scalar, *literal(STRENGTH[mode])))
     rows.extend([
-        instruction(50 | 0x2000, *w, *scalar, *literal(-.30), *literal(.45)),
         instruction(50, *scratch, *light, *vector(-1), *vector(1)),
         instruction(50, *scratch, *rgb, *broadcast, *light),
         instruction(50, *original[1:3], *rgb, *original[5:]),
@@ -127,12 +133,12 @@ def build(data, mode):
 def package(source, destination):
     data = source.read_bytes()
     modes = [('Original - pass through', None), ('Lighting signal - grayscale', 'signal'),
-             ('Adaptive - mild', 'adaptive')]
+             *((f'{key.title()} - {scale:.0%}', key) for key, scale in STRENGTH.items())]
     base = dict(Name='', Description='', Priority=0, Files={}, FileSwaps={}, Manipulations=[])
     group = dict(Version=0, Name='Iris lab', Description='Use a separate test collection.',
                  Priority=0, Type='Single', DefaultSettings=0, Options=[])
-    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab', Author='Xela Shade',
-                Version='0.5.0-alpha.1', Website='', ModTags=[],
+    meta = dict(FileVersion=3, Name='Xela Luminis - Adaptive Lab v0.5b', Author='Xela Shade',
+                Version='0.5.0-alpha.2', Website='', ModTags=[],
                 Description='Experimental global iris shader for one version. Test alone. No texture or material edits.')
     variants = {m:build(data,m) for _,m in modes if m}
     with zipfile.ZipFile(destination, 'x', zipfile.ZIP_DEFLATED) as archive:

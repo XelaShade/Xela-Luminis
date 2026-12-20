@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'research'))
-from build_lab import GAME_PATH, read, require
+from build_lab import GAME_PATH, read, require, replacement
 from dxbc import checksum
 from probe import instructions, locate
 
@@ -43,7 +43,10 @@ def verify(source, pack):
         base = json.loads(z.read('default_mod.json'))
         require(not base['Files'] and group['DefaultSettings']==0 and
                 not group['Options'][0]['Files'], 'Default should pass through')
-        for option, extra in zip(group['Options'][1:], (1, 4), strict=True):
+        modes = ['signal','natural','subtle','balanced','radiant']
+        require(group['Type']=='Single', 'Choose a single shader')
+        for option, mode, extra in zip(group['Options'][1:], modes, (1,5,5,5,4), strict=True):
+            require(option['Files'][GAME_PATH]==f'shaders/{mode}.shpk', 'Preset order')
             require(list(option['Files']) == [GAME_PATH], 'Redirects')
             data = z.read(option['Files'][GAME_PATH])
             require(data[read(data,20):] == source[read(source,20):], 'String table')
@@ -64,7 +67,9 @@ def verify(source, pack):
                 require(before[:d]==after[:d] and before[d+1:j]==after[d+1:j]
                         and before[j+1:]==after[j+1+extra:], 'Unrelated instruction change')
                 require(after[j+extra][1:3]==before[j][1:3], 'Destination')
-                if extra==4:
+                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode),
+                        'Incorrect preset instructions')
+                if extra>=4:
                     require(after[j+extra][5:]==before[j][5:], 'Tint or addend')
                 changed+=1
             require(changed==64, 'Unexpected number of changes')
