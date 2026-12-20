@@ -32,3 +32,5 @@ with tempfile.TemporaryDirectory() as directory:
 
 subprocess.run(["python3", "tests/probe_test.py"], check=True)
 subprocess.run(["python3", "tests/lab_test.py"], check=True)
+subprocess.run(["node", "tests/studio.cjs"], check=True)
+subprocess.run(["node", "tests/ui.cjs"], check=True)

@@ -19,7 +19,7 @@ const context = {
     getElementById: id => elements[id] ??= new Element()
   }
 }
-const html = fs.readFileSync('builder/index.html', 'utf8')
+const html = fs.readFileSync('builder/material.html', 'utf8')
 vm.runInNewContext(html.split('<script>')[1].split('</script>')[0], context)
 
 async function select(bytes) {

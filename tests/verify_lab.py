@@ -45,7 +45,8 @@ def verify(source, pack):
                 not group['Options'][0]['Files'], 'Default should pass through')
         meta = json.loads(z.read('meta.json'))
         custom = meta['Name'].split(' #')[1] if ' #' in meta['Name'] else None
-        dual = meta['Version']=='0.6.0-alpha.3'
+        studio = meta['Version']=='0.7.0-alpha.1'
+        dual = studio or meta['Version']=='0.6.0-alpha.3'
         if dual:
             from dual import PRESETS
             presets = PRESETS
@@ -90,7 +91,12 @@ def verify(source, pack):
                 require(before[:d]==after[:d] and before[d+1:j]==after[d+1:j]
                         and before[j+1:]==after[j+1+extra:], 'Unrelated instruction change')
                 require(after[j+extra][1:3]==before[j][1:3], 'Destination')
-                require(after[j:j+extra+1]==replacement(before[j],before[d][1],mode,color,iris),
+                expected = replacement(before[j],before[d][1],mode,color,iris)
+                if studio and group['Description']=='Fixed':
+                    row = list(expected[1])
+                    row[-3] = 0
+                    expected[1] = tuple(row)
+                require(after[j:j+extra+1]==expected,
                         'Incorrect preset instructions')
                 if extra>=4:
                     require(after[j+extra][5:]==before[j][5:], 'Tint or addend')

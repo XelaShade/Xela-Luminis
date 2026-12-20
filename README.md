@@ -2,15 +2,25 @@
 
 Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
-**Working tool** — [Iris Builder](builder/index.html) generates a Penumbra material pack for one compatible face. It runs locally in a browser and keeps the original texture references.
+## Eye Studio v0.7 alpha
 
-**Experimental** — [Adaptive lighting](research/README.md) reconstructs one brightness-dependent stage of Atramentum Luminis. The reference has CPU arithmetic tests. The [Adaptive Lab](research/LAB.md) generates a version-specific shader test pack locally. Version 0.6a pairs Full eye and experimental Iris only coverage for each strength. The palette includes a Windea emerald target and an optional custom RGB target at four strengths. See [build and test instructions](research/LAB.md) for the desktop color picker. The iris boundary needs in-game verification on each eye design.
+Open [Eye Studio](builder/index.html) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
 
-**Dual Lab v0.6b** — [Build a two-color pack](research/DUAL.md) with separate iris and sclera strengths. The experimental shader applies to the shared eye shader path. In-game testing is pending.
+1. Choose a preset. Adjust the iris and sclera with the color swatches, six-digit HEX and strength sliders. Full eye copies the iris settings to both regions. Iris only and Sclera only keep original lighting in the other region. Independent uses both controls.
+2. Select Day or Night to change the illustrated preview. These buttons have no effect on the generated shader. Adaptive uses the v0.6b lighting response. Turning it off holds the blend at 45% times the strength. Fixed mode is experimental.
+3. Drop a clean unpacked DX11 iris.shpk onto the file button. Only the [reference revision](research/LAB.md) is supported. If local Web Crypto is unavailable, use the HTTPS version. Do not bypass a revision mismatch.
+4. Download and import the .pmp in a separate Penumbra test collection. Disable other iris shader mods. Enable the new pack and select the second option under Iris / Sclera. Original is the default. To revert, choose Original or disable the pack and restart if needed.
+5. The shader is shared across characters. Colors depend on textures, reflections and lighting. Black reduces lighting. The radius mask can vary by face or mod. Keep generated packs and game exports private.
 
-## Try the builder
+### Publishing and testing
 
-1. Download the source and open `builder/index.html` locally in a modern browser.
+Serve the repository root or the complete builder directory. Keep index.html, engine.js, studio.js and material.html together. No build step is needed. Test an invalid file, a clean shader, a download and a second export after changing colors. Verify the output offline with `python3 tests/verify_lab.py /path/to/iris.shpk /path/to/export.pmp`. Client-side validation and generated shader parity have been tested with Node. Real browser, operating system and game compatibility require user testing.
+
+The [desktop generator](research/DUAL.md) remains a reference implementation. The [material builder](builder/material.html) is also available for compatible .mtrl files.
+
+## Material builder
+
+1. Download the source and open `builder/material.html` locally in a modern browser.
 2. Select the active, uncompressed iris `.mtrl` for your face. It must use `iris.shpk` and expose a three-float `g_EmissiveColor`.
 3. Verify the full game path. Choose an emission preset or enter custom RGB material values from 0 to 1.
 4. Export the PMP and import it into Penumbra. Keep the source textures enabled. If another mod supplies the same material path, give the generated pack higher priority in your test collection.
@@ -22,7 +32,7 @@ The builder changes only the emission constant. Color depends on the existing ar
 
 From the repository root on Linux, run `python3 tests/check.py` with Python 3.10+, Node.js 18+ and a C++17-capable g++. No game files or package installation are needed. The tests exercise export logic with a minimal DOM harness and synthetic material data, then run the lighting calculation on the CPU. Browser rendering and in-game behavior require separate testing.
 
-**v0.5 development** — The [lighting probe](research/README.md) identifies candidate diffuse calculations. The adaptive math has CPU tests. The public builder remains at v0.4.
+The [lighting probe](research/README.md) documents candidate diffuse calculations. The material builder retains its v0.4 interface.
 
 ### Roadmap
 
