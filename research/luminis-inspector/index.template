@@ -1,0 +1,148 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Xela Luminis • Shader inspector</title>
+<style>
+*{box-sizing:border-box}body{background:#0a111b;color:#e6eff7;font:15px/1.55 system-ui;margin:0}main{max-width:1100px;margin:auto;padding:4vw 5%}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{color:#78e7ce;letter-spacing:3px;font:600 13px monospace;border-bottom:1px solid #29404a;padding-bottom:18px}h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.045em;margin:24px 0 0}p,small{color:#acc0d0}p{margin:6px 0 18px}section,details{padding:20px;background:#111f2d;border:1px solid #28394a;border-radius:13px;margin:15px 0}summary,button{cursor:pointer;font-weight:650}button,input{font:inherit;border-radius:7px;background:#0c1721;color:inherit;border:1px solid #466272;padding:9px 13px;max-width:100%}button{background:#8cf2d5;font-weight:650;color:#082327;border:0}button:hover{background:white}input[type=file]{width:100%;padding:12px;border:1px dashed #53918c;margin:8px 0}input::file-selector-button{background:#254352;color:white;border:0;padding:7px 14px;border-radius:6px;margin-right:12px}h2{font-size:21px;margin:0;overflow-wrap:anywhere}h3{font-size:15px;color:#8cf2d5;margin:22px 0 6px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font:13px/1.55 monospace;text-align:left}td,th{padding:9px 9px 9px 0;border-bottom:1px solid #28394a;vertical-align:top;overflow-wrap:anywhere;min-width:90px}th{font:600 12px system-ui;color:#a3b6cc}output{color:#8cf2d5;overflow-wrap:anywhere;display:block;margin:8px 0}.warn{color:#ffc993}footer{padding:18px 0;color:#91a9bd}label{font-weight:600}
+
+.secondary{background:#21374b;color:#c8e6f6;border:1px solid #456079}.secondary:hover{background:#314f66}
+button:disabled{opacity:.5;cursor:default}
+.pick{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;margin:8px 0;background:#0c1721;border:1px solid #314959;border-radius:9px;cursor:pointer;overflow-wrap:anywhere}
+.pick:has(:checked){border-color:#79e9cf;background:#102f32}
+.pick input{accent-color:#8cf2d5}.pick small{display:block;font-weight:400}
+#note{width:100%;margin:10px 0}#decision{color:#8cf2d5;overflow-wrap:anywhere}
+#review h3{margin-top:10px}#q{width:min(100%,430px)}button{margin:3px 0}
+</style><main>
+<header><span>◇　XELA LUMINIS</span><span>RESEARCH　 /　 0.9.4a</span></header>
+<h1>Shader inspector</h1><p>Trace material keys, texture bindings and emission values. Files stay in this browser.</p>
+<section><label for=files>Open a shader, a material, or both</label>
+<input id=files type=file accept=".shpk,.mtrl" multiple><small>DX11 ShPk 0x0E01 · MTRL 0x01030000 · Raw files only · Up to 8 files, 64 MiB each</small>
+</section>
+<details open><summary>Look up a shader ID or name</summary><p>Enter a hexadecimal ID or a case-sensitive name. Add a local list to expand the built-in vocabulary.</p>
+<input aria-label="ID or name" id=q value="0xF52CCF05"><output id=result></output>
+<details><summary>Optional dictionary</summary><input type=file aria-label="Candidate names" id=dict accept=".cs,.txt"><button id=reset>Clear dictionary</button><p>Use Names.cs or one identifier per line. Imported names are candidates. Matching IDs can have more than one label.</p></details></details>
+<section><div class=bar><h2>Candidate review</h2><button class=secondary id=example>Load vertex color example</button></div>
+<p>Local rules rank labels by source and table type. The ranking is advisory. Choose a label only when the evidence supports it.</p>
+<div id=review></div>
+<label for=note>Research note</label><input maxlength=500 id=note placeholder="What supports this decision?">
+<div class=bar><button id=record>Record decision</button><button id=undo class=secondary>Remove decision</button><button id=exportReview class=secondary>Export reviews</button></div>
+<output id=decision></output><small>Export before reloading. Changing files, dictionary or example clears the review log.</small>
+</section>
+<div class=bar><h2 id=status role=status>Ready for local files</h2><button id=save hidden>Export JSON</button></div><div id=reports></div>
+<footer>Read-only • Labels are clues. An unknown ID stays visible. A binding alone cannot establish its effect on a rendered pixel.</footer></main>
+<script>
+/*CORE*/
+const EXAMPLES='ExtractorsVertexColorSwitcher\nStandupVertexColorMonkish\nLearnersVertexColorMelilite\nSelectVertexColorUsage\nAgedTransferase\nDodgeballDefensemen\n';
+const $=id=>document.getElementById(id);
+let extra='',reports=[],generation=0;
+function el(parent,tag,t,cls){
+ const x=document.createElement(tag);if(t!==undefined)x.textContent=t;if(cls)x.className=cls;parent.append(x);return x;
+}
+function table(parent,title,heads,rows){
+ if(!rows.length)return;
+ el(parent,'h3',title);
+ const t=el(el(parent,'div',undefined,'scroll'),'table');
+ for(const [i,row] of [heads,...rows].entries()){
+   const tr=el(t,'tr');for(const cell of row)el(tr,i?'td':'th',cell);
+ }
+}
+let resolver=dictionary(),current=null,choice=null,decisions=new Map(),example=false;
+function state(){
+ const saved=decisions.get(current?.id);
+ $('decision').textContent=(saved?'Recorded '+(saved.selected||'unresolved')+' · ':'')+decisions.size+' saved in this tab';
+ $('undo').disabled=!saved;$('exportReview').disabled=!decisions.size;$('record').disabled=!current;
+}
+function query(){
+ const q=$('q').value.trim(),id=/^(0x)?[a-f0-9]{8}$/i.test(q)?hex(parseInt(q,16)):crc(q);
+ const m=resolver(id);
+ const box=$('review');box.replaceChildren();
+ current=q?review(id,resolver,reports):null;
+ const saved=decisions.get(id);
+ choice=saved?.selected||null;$('note').value=saved?.note||'';
+ $('result').textContent=q?[id,m.label===id?'No dictionary label':m.label,m.evidence].join('  ·  '):'';
+ state();if(!current)return;
+ el(box,'h3',id+'  /  '+current.candidates.length+' candidates');
+ if(current.ambiguous)el(box,'p','Multiple labels share this ID. Matching the same suffix on each label cannot distinguish them.','warn');
+ if(!current.context.length)el(box,'small','No corresponding entry in the files currently loaded.');
+ table(box,'File evidence',['File','Table','Observed data'],current.context.map(x=>[x.file,x.type,x.detail]));
+ function option(value,title,detail){
+  const label=el(box,'label',undefined,'pick'),input=el(label,'input');
+  input.type='radio';input.name='choice';input.checked=value===choice;
+  input.onchange=()=>{choice=value};
+  const t=el(label,'span',title);el(t,'small',detail);
+ }
+ option(null,'Leave unresolved','Preserve the numeric ID.');
+ for(const c of current.candidates)option(c.name,c.name+'  ·  '+c.fit,c.reasons.join('  /  '));
+}
+$('record').onclick=()=>{if(current){decisions.set(current.id,{...current,selected:choice,note:$('note').value.trim(),example});state()}};
+$('undo').onclick=()=>{if(current)decisions.delete(current.id);query()};
+$('example').onclick=()=>{
+ if(decisions.size&&!confirm('Clear recorded decisions and switch the example? Cancel to export your reviews first.'))return;
+ decisions.clear();example=!example;
+ $('example').textContent=example?'Remove example':'Load vertex color example';
+ $('q').value='0xF52CCF05';return refresh();
+};
+function render(r){
+ const box=el($('reports'),'section');el(box,'h2',r.file);
+ if(r.error){el(box,'p',r.error,'warn');return}
+ el(box,'p',r.shader? r.shader+'  /  '+r.textures.length+' textures  /  '+r.constants.length+' constants':
+ r.nodes+' nodes  /  '+r.vs+' vertex programs  /  '+r.ps+' pixel programs');
+ const describe=x=>x.label===x.id?x.id:x.label+' '+x.id;
+ table(box,'Material keys',['ID','Key','Evidence',r.shader?'Override':'Default','Observed nodes'],r.keys.map(k=>[k.id,k.label,k.evidence,describe(k.value||k.default),k.observed?Object.values(k.observed).map(v=>describe(v)+' × '+v.nodes).join(' · '):'—']));
+ if(r.variants){
+   table(box,'Pixel programs with each binding',['Key values','Nodes','Programs','Diffuse','Mask','Normal','Sphere map'],r.variants.map(g=>[g.values.map((x,i)=>r.keys[i].observed[x].label).join(' / '),g.nodes,g.pixels.length,...Object.values(g.bindings)]));
+   el(box,'small','Each row counts distinct pixel programs. Rows can share programs.');
+ }
+ if(r.samplers)table(box,'Texture bindings',['ID','Sampler','Index','Texture'],r.samplers.map(k=>[k.id,k.label,k.index,k.texture]));
+ const summary=r.constants.filter(x=>['0x38A64362','0x2C2A34DD','0x074953E9'].includes(x.id));
+ function constants(p,rows,title){table(p,title,['ID','Constant','Evidence','Offset','Bytes','Float view'],rows.map(x=>[x.id,x.label,x.evidence,x.offset,x.sizeBytes,x.values?.map(v=>typeof v==='number'?+v.toPrecision(6):v).join(', ')||'—']))}
+ constants(box,summary,'Lighting constants');
+ if(!summary.some(x=>x.id==='0x38A64362'))el(box,'p','No explicit g_EmissiveColor entry in this table.','warn');
+ const more=el(box,'details');el(more,'summary','Full constant and resource tables');
+ constants(more,r.constants,'Constants');
+ if(r.resources)table(more,'Embedded resources',['ID','Name','Evidence'],r.resources.map(k=>[k.id,k.label,k.evidence]));
+}
+async function refresh(){
+ if(decisions.size&&!confirm('Clear recorded decisions and refresh? Cancel to export the current reviews first.')){
+   if(this===$('files')||this===$('dict'))this.value='';
+   $('status').textContent='Previous analysis retained. Export reviews before reselecting files.';
+   return;
+ }
+ const token=++generation;
+ extra='';decisions.clear();resolver=dictionary();reports=[];query();$('reports').replaceChildren();$('save').hidden=true;$('status').textContent='Reading…';
+ try{
+ const files=[...$('files').files],dict=$('dict').files[0];
+ check(files.length<=8,'Choose up to 8 files');check(!dict||dict.size<=2000000,'Dictionary exceeds 2 MB');
+ const raw=dict?await dict.text():'';
+ if(token!==generation)return;
+ extra=raw+(example?'\n'+EXAMPLES:'');resolver=dictionary(extra);
+ for(const f of files){
+   try{
+     check(f.size<=67108864,'File exceeds 64 MiB');
+     const bytes=new Uint8Array(await f.arrayBuffer());
+     if(token!==generation)return;
+     reports.push({file:f.name,...inspect(bytes,extra)});
+   }catch(e){reports.push({file:f.name,error:e.message})}
+ }
+ const shaders=reports.filter(r=>r.format==='SHPK'),materials=reports.filter(r=>r.format==='MTRL');
+ if(shaders.length===1&&materials.length){
+   const box=el($('reports'),'section');el(box,'h2','Resolved material choices');
+   el(box,'p','Assumes the selected package matches each material. Counts omit system and scene filters.');
+   for(const m of materials){
+     const a=m.comparison=pair(shaders[0],m);
+     table(box,m.file+' · '+a.matchingNodes+' matching nodes',['Key','Source','Value','ID'],a.keys.map(k=>[k.label,k.source,k.value?.label||'Unresolved',k.value?.id||'—']));
+     if(a.unmatched.length)el(box,'p','Keys absent from package '+a.unmatched.join(', '),'warn');
+   }
+ }
+ reports.forEach(render);query();$('save').hidden=!reports.some(r=>!r.error);
+ $('status').textContent=files.length?reports.filter(r=>!r.error).length+' of '+files.length+' files read':'Ready for local files';
+ }catch(e){$('status').textContent=e.message}
+}
+$('files').onchange=$('dict').onchange=refresh;$('q').oninput=query;
+$('reset').onclick=()=>{$('dict').value='';refresh()};
+$('exportReview').onclick=()=>download('Luminis-reviews.json',false);
+$('save').onclick=()=>download('Luminis-audit.json',true);
+function download(filename,full){
+ const a=document.createElement('a');a.download=filename;
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({version:'0.9.4a',reports:full?reports:undefined,reviews:[...decisions.values()]},null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};query();
+</script></html>

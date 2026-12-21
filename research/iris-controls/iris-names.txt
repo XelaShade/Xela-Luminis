@@ -1,0 +1,12 @@
+g_IrisRingColor
+g_IrisRingForceColor
+g_IrisRingEmissiveIntensity
+g_IrisRingOddRate
+g_IrisRingUvRadius
+g_IrisRingUvFadeWidth
+g_IrisOptionColorRate
+g_IrisOptionColorEmissiveRate
+g_IrisOptionColorEmissiveIntensity
+g_IrisThickness
+g_IrisUvRadius
+g_SphereMapRate
