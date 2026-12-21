@@ -1,31 +1,72 @@
 # Xela Luminis
 
-## ✦ Eye Studio 1.0 — Now Available
+## ✦ Eye Studio 1.0
+
+Give your Final Fantasy XIV eyes a glow that responds to in-game lighting. Eye Studio converts compatible eye mods into Penumbra packs. Choose a color and intensity, compare daylight and nighttime previews, then export a new PMP.
+
+[**Launch Eye Studio 1.0 →**](https://xelashade.github.io/Xela-Luminis/)
 
 <p align="center">
-  <img src="assets/windea.png" width="240">
+  <img src="assets/windea.png" width="240" alt="Windea emerald iris">
 </p>
 
 <p align="center">
   <a href="https://xelashade.github.io/Xela-Luminis/">
-    <img src="assets/eye-studio-1.0.webp" width="900">
+    <img src="assets/eye-studio-1.0.webp" width="900" alt="Open Eye Studio 1.0 — eye import, glow controls and preview">
   </a>
 </p>
 
-[**Launch Eye Studio →**](https://xelashade.github.io/Xela-Luminis/)
+Eye Studio is free and open source. It processes your files locally in your browser. You don’t need an account or Python to convert an eye mod.
 
-Convert your favorite compatible eye mods into glowing eyes that respond dynamically to in-game lighting.
+## Getting started
 
-- Adaptive glow and customizable emission
-- Live daylight and nighttime previews
-- Automatic race, gender, clan and face detection for supported packs
-- Four lighting presets in Penumbra
-- PMP, TTMP, TTMP2 and individual texture support
-- Local processing — your files stay on your device
+You’ll need Penumbra and a compatible eye mod. Start in a test collection and keep a copy of your original pack.
 
-Free and open source.
+### 1. Set up Luminis Core
 
-Open-source tools and shader research for glowing irises in Final Fantasy XIV.
+If you already have **Core 0.9.8** enabled, skip to **Convert your eyes**.
+
+1. In FFXIV TexTools, choose **Tools → File Operations → Export File**. Export the original game shader from `shader/sm5/shpk/iris.shpk`.
+2. Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/) and expand **Luminis Core**. Select the clean `iris.shpk` file. Once it passes verification, download the Core PMP.
+3. Import the PMP into Penumbra. Disable competing iris shaders and older Core versions. Enable Luminis Core at **priority 3** in your test collection.
+4. Restart FFXIV after switching shaders.
+
+If verification fails, check that you exported the original shader. A game update may require a newer build of Eye Studio.
+
+### 2. Convert your eyes
+
+1. Import your original eye PMP. For supported packs, Eye Studio detects race, gender, clan and face. Confirm the selections and choose your preferred style.
+2. Choose a color preset and adjust emission intensity. Compare **Day** and **Night** to preview the glow. These controls change the preview only. In game, brightness depends on the surrounding light.
+3. Check the target paths, confirm you have permission to use the files and download your converted PMP.
+4. Import the converted pack into the same Penumbra collection. Enable it at **priority 4**. Check that it also wins any conflicting face material paths.
+5. Disable the original eye pack and old glow overlays. Keep any required face dependencies enabled.
+
+**Other inputs** include individual textures with a matching face setup. TTMP and TTMP2 support is experimental. Packs with complex options, custom shaders or unsupported materials may fail to convert.
+
+### 3. Choose a lighting preset in Penumbra
+
+| Preset | In-game effect |
+| --- | --- |
+| **Reference** | The baseline for comparing the other presets. |
+| **Soft** | A subtle boost in darker scenes. |
+| **Strong** | A more pronounced boost in darker scenes. |
+| **Fixed** | Keeps the adaptive boost off. |
+
+To compare presets, keep the camera and lighting the same while switching between them. Then move from a bright area into shade to see how the glow responds.
+
+**To revert**, disable the converted eyes and Core, restore your previous eye pack and shader, then restart FFXIV.
+
+## ⚠️ Known compatibility issues
+
+**Shared iris shader.** Other characters using matching materials may also respond to Core. Test your setup in several scenes before enabling it in your main collection.
+
+### ReShade Effect Shader Toggler (REST)
+
+During testing, REST v1.3.22.633 was associated with crashes, temporary freezes and stuttering when Penumbra redrew characters. If you encounter these symptoms, open the ReShade overlay, select **Add-ons**, disable **ReShade Effect Shader Toggler** and restart FFXIV.
+
+This warning applies specifically to REST. General ReShade compatibility is still under evaluation.
+
+When [reporting an issue](https://github.com/XelaShade/Xela-Luminis/issues), include your Eye Studio and Core versions, face selection, lighting preset and steps to reproduce the problem. Leave private mods and game files out of public reports.
 
 ## Tools and research
 
@@ -38,46 +79,9 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 To try the inspector without game files, choose **Load vertex color example**. See the [shader field guide](research/luminis-inspector/Xela-Luminis-Field-Guide-v0.9.4a.md) for a worked example or the [inspector README](research/luminis-inspector/README.md) for offline setup.
 
-## ⚠️ Known compatibility issues
-
-### ReShade Effect Shader Toggler (REST)
-
-REST v1.3.22.633 has been associated with the following issues
-during Xela Luminis testing:
-
-- Game crashes during Penumbra character redraws.
-- Temporary freezing and stuttering during redraws.
-- Potential conflicts with modified shader packages.
-
-**Recommended workaround**
-
-1. Open the ReShade overlay.
-2. Navigate to the Add-ons tab.
-3. Disable ReShade Effect Shader Toggler.
-4. Restart Final Fantasy XIV.
-
-This warning specifically concerns REST. General ReShade
-compatibility is still under evaluation.
-
-## Eye Studio v0.7 alpha
-
-Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/builder/) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
-
-1. Choose a preset. Adjust the iris and sclera with the color swatches, six-digit HEX and strength sliders. Full eye copies the iris settings to both regions. Iris only and Sclera only keep original lighting in the other region. Independent uses both controls.
-2. Select Day or Night to change the illustrated preview. These buttons have no effect on the generated shader. Adaptive uses the v0.6b lighting response. Turning it off holds the blend at 45% times the strength. Fixed mode is experimental.
-3. Drop a clean unpacked DX11 iris.shpk onto the file button. Only the [reference revision](research/LAB.md) is supported. If local Web Crypto is unavailable, use the HTTPS version. Do not bypass a revision mismatch.
-4. Download and import the .pmp in a separate Penumbra test collection. Disable other iris shader mods. Enable the new pack and select the second option under Iris / Sclera. Original is the default. To revert, choose Original or disable the pack and restart if needed.
-5. The shader is shared across characters. Colors depend on textures, reflections and lighting. Black reduces lighting. The radius mask can vary by face or mod. Keep generated packs and game exports private.
-
-### Publishing and testing
-
-Serve the repository root or the complete builder directory. Keep index.html, engine.js, studio.js and material.html together. No build step is needed. Test an invalid file, a clean shader, a download and a second export after changing colors. Verify the output offline with `python3 tests/verify_lab.py /path/to/iris.shpk /path/to/export.pmp`. Client-side validation and generated shader parity have been tested with Node. Real browser, operating system and game compatibility require user testing.
-
-The [desktop generator](research/DUAL.md) remains a reference implementation. The [material builder](builder/material.html) is also available for compatible .mtrl files.
-
 ## Material builder
 
-1. Download the source and open `builder/material.html` locally in a modern browser.
+1. Download the source and open [`builder/material.html`](builder/material.html) locally in a modern browser.
 2. Select the active, uncompressed iris `.mtrl` for your face. It must use `iris.shpk` and expose a three-float `g_EmissiveColor`.
 3. Verify the full game path. Choose an emission preset or enter custom RGB material values from 0 to 1.
 4. Export the PMP and import it into Penumbra. Keep the source textures enabled. If another mod supplies the same material path, give the generated pack higher priority in your test collection.
@@ -89,16 +93,26 @@ The builder changes only the emission constant. Color depends on the existing ar
 
 From the repository root on Linux, run `python3 tests/check.py` with Python 3.10+, Node.js 18+ and a C++17-capable g++. No game files or package installation are needed. The tests exercise export logic with a minimal DOM harness and synthetic material data, then run the lighting calculation on the CPU. Browser rendering and in-game behavior require separate testing.
 
-The [lighting probe](research/README.md) documents candidate diffuse calculations. The material builder retains its v0.4 interface.
+### Browser and in-game testing
+
+Serve the repository root locally so relative links and assets resolve correctly. Check that the browser rejects an unsupported shader and accepts a supported clean copy. Convert a compatible eye pack, change the intensity and export again. Confirm that the second export reflects the change.
+
+In a Penumbra test collection, compare all four presets under the same lighting. Check the converted eyes and an unrelated character during a redraw and after restarting the game.
+
+### Research and validation
+
+See the [lighting probe](research/README.md) for candidate lighting calculations, the [shader reference](research/LAB.md) for earlier shader experiments and the [desktop generator](research/DUAL.md) for the reference implementation.
 
 ### Roadmap
 
-- Measure the candidate lighting input across scenes and rendering passes.
-- Prototype opt-in adaptive emission with unchanged behavior for other materials.
-- Validate more face layouts with reproducible test cases.
+- Compare adaptive glow across scenes and rendering passes.
+- Check for unintended changes to other materials.
+- Validate additional face layouts with reproducible test cases.
 
 ## Credits and scope
 
-Created by Xela Shade. Inspired by Nylfae's Atramentum Luminis 3.4.0. Independent community project, unaffiliated with Square Enix. No game assets, third-party mod packages or compiled game shaders are included. The project license covers the code and documentation here. Users supply their own materials and remain responsible for permissions on any assets they share.
+Created by Xela Shade. Inspired by Nylfae’s Atramentum Luminis 3.4.0. Xela Luminis is an independent community project unaffiliated with Square Enix.
 
-See [contributing](CONTRIBUTING.md) and [license](LICENSE).
+This repository includes no game assets, third-party mod packs or compiled game shaders. The [MIT license](LICENSE) covers the project code and documentation. Users supply their own materials. Respect each creator’s permissions when converting or sharing eye mods.
+
+See the [contributing guide](CONTRIBUTING.md) to get involved.
