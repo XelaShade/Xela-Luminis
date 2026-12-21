@@ -1,1 +1,1412 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Xela Luminis</title><meta http-equiv="refresh" content="0;url=builder/index.html"><a href="builder/index.html">Open Eye Studio</a></html>
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Xela Shade
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kxwXno2m5G6cg3oc7ba3PdpDAl/J9QXCQJLVLzbfphI=' 'sha256-pRRYIQzyp3dcyUQAtm4eoqUYBAAPYuGM+taYaAfS/RA=' 'sha256-BNJHRiwoqIUK0vO3IrI6bp5J4bkazUClhpw1o/hgZw4=' 'sha256-rxqc+kNs5uloe5+3AEMO6sQLqUaZ7KwRxF5h/eHoZlk=' 'sha256-11q4NU3SD+F2VGL10YYK9NAbvk92aNV0XhEmhl0Ok0M=' 'sha256-64uo28U0BkVw43R804UlyzLpaFkvxnHlH7vQfgdGj3U='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Eye Studio 1.0 · Xela Luminis</title>
+<meta name="description" content="Convert compatible FFXIV eye mods for Penumbra, customize adaptive glow and preview your eyes locally in your browser.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 30%,#14262a,transparent 55%),#090e13;color:#eef3f3;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main,header{max-width:1520px;margin:auto;padding:0 28px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:76px;border-bottom:1px solid #263139;font-size:14px}strong{letter-spacing:3px;font: bold 17px Georgia,serif}a,summary{color:#9fe6d5}a{text-decoration:none}a:hover{text-decoration:underline}h1{font:normal 48px Georgia;margin:26px 0 4px;letter-spacing:-1px}p{color:#acbbc2;margin:6px 0 20px}.tag,small{font:12px monospace;color:#87e7cc;letter-spacing:1px}.tag{border:1px solid #365854;border-radius:6px;padding:5px 8px}article{display:grid;gap:clamp(12px,1.3vw,20px)}section{background:#111921;border:1px solid #29363e;border-radius:18px;padding:22px;min-width:0}button,input,select{font:inherit;color:inherit;accent-color:#73dfbc}button,select,.hex{background:#192530;border:1px solid #374752;padding:9px 12px;border-radius:9px;cursor:pointer}button:hover,select:hover{border-color:#81e5c6}button:disabled{opacity:.46;cursor:default}canvas{width:100%;display:block;border-radius:12px;margin:18px 0;background:#030609}.thin{font-size:13px;color:#abbcc4}h2{font-size:17px;font-weight:550;margin:0}select{width:100%;margin-top:9px}label{display:block}.hex{font:15px monospace;width:102px;cursor:text}.hex:invalid{border-color:salmon}input[type=color]{width:46px;height:38px;border:0;padding:0;background:none;cursor:pointer}input[type=range]{width:100%;margin:12px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}fieldset{border:0;padding:0;margin:18px 0}fieldset:disabled{opacity:.4}fieldset .row h2{margin-right:auto}output{font:14px monospace;color:#93efd5}#drop{display:block;width:100%;background:#102427;border:1px dashed #51847b;padding:15px;margin-top:14px;color:#96eed3}#drop.over{background:#22594e}#save{width:100%;padding:13px;background:#8ce9ca;color:#07231e;border:none;font-weight:700;margin-top:12px}#status{margin:8px 0;overflow-wrap:anywhere}details{margin:18px 0 32px;color:#bacad2;overflow-wrap:anywhere}summary{cursor:pointer}.tools button{font-size:13px;padding:6px 10px}button[aria-pressed=true]{color:#92f1d6;background:#1c413d}hr{border:0;border-top:1px solid #2b3943;margin:17px 0}code{font-size:13px}#clear{padding:2px 7px;font-size:12px}
+@media(max-width:790px){main,header{padding:0 14px}section{padding:16px}h1{font-size:38px}strong{font-size:14px;letter-spacing:1px}.tag{display:none}header{height:60px}}
+[hidden]{display:none!important}h1{font-size:38px;margin-top:18px}section{padding:20px}article{align-items:start}canvas{margin:12px 0}header{height:62px}
+select{margin:5px 0 9px}#controls fieldset{margin:9px 0}input[type=range]{margin:7px 0}
+input[type=file]{display:block;width:100%;font-size:13px;margin:9px 0}input::file-selector-button{background:#23443e;border:none;color:#baffed;padding:9px;border-radius:6px;cursor:pointer}
+.path{background:#080f15;color:#d6edea;border:1px solid #385260;border-radius:6px;font:13px monospace;width:100%;padding:9px}
+#slots details{margin:8px 0}#slots{margin-bottom:10px}#notice{color:#f4cb92;overflow-wrap:anywhere}.row label{flex:1}
+#origin{font-weight:550;color:#a5f4d8}#help{margin-top:12px}.step{font:12px monospace;color:#83e9c6;margin-right:7px}#result{margin-top:8px}
+#lookup{margin:16px 0;padding:14px;border:1px solid #31444b;border-radius:12px}.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.pickers select{margin:4px 0;width:100%}#guidePaths input{font:13px monospace;background:#0c151d;color:#acf2df;border:1px solid #30434c;border-radius:6px;width:100%;padding:9px;margin:4px 0 9px;box-sizing:border-box}@media(max-width:540px){.pickers{grid-template-columns:1fr}}
+#facePanel,#packOptions,details{margin:14px 0}#packName{color:#8ce7ce}#archive input[type=file]{max-width:100%}#face{margin-top:6px}#notice{color:#9fe6d5}select{max-width:100%}
+#tabs{justify-content:flex-start;margin:14px 0}#convert section{min-width:0}#convert label{margin:12px 0}#convert .drop98{padding:14px;border:1px dashed #47877b;border-radius:12px;background:#102427;color:#a7f9da}#convert pre{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.core98{margin:18px 0 38px}#report98,#out98,#status98{font-size:14px;color:#9fe6d5;margin:12px 0;overflow-wrap:anywhere}#convert .error{color:#ffc09b}#export98{background:#91ebcb;color:#092c28;font-weight:bold;width:100%;padding:13px}#colors98{justify-content:flex-start}#convert .path{margin-top:6px}
+#convert{padding-bottom:32px}article>div{min-width:0}.editing section+section{margin-top:16px}#convert h2{font-size:18px;margin-bottom:12px}
+#convert .drop98.over{background:#24574c}#convert .core98{margin:0 0 20px}#convert .core98 details{margin:0}
+#convert .core98 summary{font-weight:600;font-size:16px}#convert .core98 p{margin-top:14px}
+#frame{position:relative;background:radial-gradient(ellipse,#193b3a,#081117 70%);border:1px solid #2a4044;border-radius:12px;overflow:hidden}
+#frame canvas{margin:0;background:transparent}#frame small{position:absolute;top:12px;left:14px;font-size:10px}
+#frame button{position:absolute;bottom:10px;right:10px;font-size:12px;padding:5px 10px}
+#convert .row{flex-wrap:wrap}#convert output{float:right}#convert .tag{font-size:10px}
+#convert .summary{background:#0b141a;border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;color:#98e7d1}
+#convert legend{font-weight:600}#convert fieldset{min-width:0;margin:0}#convert .thin{margin:8px 0}
+#convert input:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #92efd0;outline-offset:2px}
+#coreSteps{padding-left:1.5rem;margin:12px 0}#coreSteps li{padding:4px 0 4px 5px}#coreSteps li::marker{color:#94edcf;font-weight:600}
+#corePath{flex:1 1 230px;min-width:0;margin:0!important;font-size:14px;color:#aff5df}
+#coreSteps .row{justify-content:flex-start;margin:9px 0 3px}
+#copyCore{color:#99f0d5}#copyNote{color:#a5eed9;font-size:13px}
+#convert .pickFile{display:flex;align-items:center;gap:9px;margin:9px 0;min-width:0;font-size:13px}
+#convert .pickFile button{flex:none;cursor:pointer;color:#baffed;background:#23443e;padding:8px 11px;border-radius:7px}
+.pickFile span{overflow-wrap:anywhere;min-width:0}#manual{border-left:2px solid #488877;padding-left:14px;margin:16px 0}#manual ol{padding-left:18px}#manual li{margin:6px 0}
+/* Import can grow independently while the glow controls and preview stay paired. */
+article{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"imports editing preview"}
+.imports{grid-area:imports;overflow-wrap:anywhere}
+.editing{grid-area:editing}
+.preview{grid-area:preview}
+.preview details:last-child{margin-bottom:0}
+.pickers label,.row label,select{min-width:0}
+@media(min-width:720px){
+ .preview,.editing{position:sticky;top:14px}
+}
+@media(max-width:1199px){
+ main,header{padding-inline:14px}
+ article section{padding:14px}
+ .pickers select{padding-inline:6px;font-size:14px}
+ #convert .drop98{padding:10px}
+ .preview .row{gap:6px}
+}
+@media(max-width:999px){
+ article{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"imports imports" "editing preview"}
+}
+@media(max-width:719px){
+ article{grid-template-columns:minmax(0,1fr);grid-template-areas:"imports" "preview" "editing"}
+}
+</style>
+<header><strong>✧ XELA LUMINIS</strong><span class="tag">1.0</span></header>
+<main id="convert"><h1>Eye Studio</h1><p>Build an eye mod for Penumbra. Your files stay on this device.</p>
+<section class="core98"><details><summary>Luminis Core　<span class="tag">INSTALL ONCE</span></summary>
+<p>Already using Core v0.9.8? Skip to Import eyes. You can reuse Core for every converted eye pack.</p>
+<h2>Get iris.shpk from TexTools</h2>
+<ol id="coreSteps">
+<li>Open <b>FFXIV TexTools</b> and choose <b>Tools → File Operations → Export File</b>.</li>
+<li>Paste this game path into TexTools and export the original file. Save <b>iris.shpk</b> somewhere easy to find, like your Desktop.
+<div class="row"><input id="corePath" class="path" aria-label="TexTools game path" readonly value="shader/sm5/shpk/iris.shpk"><button id="copyCore" type="button">Copy path</button><span role="status" id="copyNote"></span></div></li>
+<li>Back in Eye Studio, select the saved <b>iris.shpk</b> below. Once verified, click <b>Download Core</b>.
+<div class="thin">Original shader<input hidden aria-label="Original shader" id="shader98" type="file" accept=".shpk"></div><button id="build98" disabled>Download Core ↓</button>
+<div id="status98" role="status"></div></li>
+<li>Import the downloaded <b>Core .pmp</b> into Penumbra and enable it in your character’s collection. Restart the game after changing shaders.</li>
+</ol>
+<hr><b>Suggested Penumbra priorities</b>　Core · 3　 /　 Converted eyes · 4
+<p class="thin">Disable older Luminis experiments and other iris shader replacements. Disable the original eye mod and old overlays. Leave ReShade Effect Shader Toggler disabled during testing. The Core is shared. Matching materials on other characters can respond too.</p></details></section>
+<article>
+<section class="imports">
+<h2><span class="step">01</span> Import eyes</h2>
+<label>Source<select id="origin"><option>Eye mod (.pmp, .ttmp, .ttmp2)</option><option>Individual textures (.dds, .tex, .png)</option></select></label>
+<div id="archive"><div class="drop98" id="drop">Drop a PMP, TTMP or TTMP2 here<input hidden aria-label="Eye mod" type="file" id="input98" accept=".pmp,.ttmp,.ttmp2"></div>
+</div>
+<div id="character" hidden><b>Character</b>
+<div class="pickers"><label>Race<select id="race"></select></label><label>Gender<select id="gender"></select></label><label>Clan<select id="clan"></select></label><label>Face<select id="faceNumber"></select></label></div>
+<div id="faceNote" class="thin" role="status"></div></div>
+<label id="variants98" hidden>Eye style<select id="face98"></select></label>
+<label id="patternRow" hidden><span id="patternLabel">Texture pattern</span><select id="pattern"></select></label>
+<div id="loose" hidden>
+<div class="row"><label>Mod name<input class="path" id="title" maxlength="90" placeholder="My eyes"></label><label>Creator<input class="path" id="author" maxlength="100" placeholder="Original artist"></label></div>
+<p class="thin">Use square BGRA8 TEX, uncompressed 32-bit DDS or PNG. Choose a face setup below to fill in the paths for you.</p></div>
+<div id="manual" hidden>
+<b>Use an eye mod that fits your face</b>
+<p class="thin">These textures need instructions for where to appear and how to glow. Choose a compatible eye pack for the same face, such as a working [XL] pack. Eye Studio reads its settings and uses your textures.</p>
+<div>Face setup · PMP, TTMP or TTMP2<input hidden aria-label="Face setup" type="file" id="template" accept=".pmp,.ttmp,.ttmp2"></div>
+<label id="setupList" hidden>Setup style<select id="setupChoice"></select></label>
+<div id="setupMsg" class="thin" role="status"></div>
+<details><summary>Advanced · use a material file instead</summary>
+<p class="thin">A material (.mtrl) links your eye textures to the shader. If you have no compatible pack, export one from the character wearing the eyes.</p>
+<ol class="thin"><li>In Penumbra, open <b>Advanced Editing → Import from Screen</b> and refresh the list.</li>
+<li>Expand your character’s face and look for an iris material such as <code>mt_c0801f0002_iri_a.mtrl</code>. Check that it uses <code>iris.shpk</code>.</li>
+<li>Export the material, keep its filename and select it below. Check the face path before converting.</li></ol>
+<input hidden aria-label="Iris material" type="file" id="material" accept=".mtrl"></details>
+<p class="thin">Just packaging textures? Select <b>Textures only</b> in Step 03 to skip face setup.</p></div>
+<div id="slots"></div>
+<div id="report98" role="status">Choose an eye mod to see its supported faces.</div>
+<label id="target" hidden>Game material path<input id="path98" class="path" spellcheck="false"></label>
+<details id="audit98" hidden><summary>Material inspection</summary><pre id="facts98"></pre></details>
+<details id="lookup"><summary>Advanced · eye paths by race &amp; face</summary>
+<div id="guidePaths" aria-live="polite"></div>
+<button id="applyPaths" hidden>Use these texture paths</button>
+<p class="thin">Shared texture paths may affect several faces. Check custom paths against the material.</p></details>
+</section>
+<section class="preview"><div class="row"><h2>Eye preview</h2><div class="row tools"><button id="align" disabled title="Fit the preview glow to the iris">◎ Align</button><button id="resetFit" disabled>Reset</button></div></div>
+<div id="frame"><canvas width="720" height="360" id="eye"></canvas><small id="art"></small><button id="light">View in daylight</button></div>
+<p class="thin" id="fitStatus" role="status" hidden></p><p class="thin" id="caption"></p>
+<details><summary>Advanced · glow area preview</summary>
+<label>Iris radius <output id="rval"></output><input id="rad" type="range" min="25" max="140" value="100"></label>
+<label>Horizontal offset <output id="xval"></output><input id="xFit" type="range" min="-100" max="100" value="0"></label>
+<label>Vertical offset <output id="yval"></output><input id="yFit" type="range" min="-100" max="100" value="0"></label>
+<label>Edge softness <output id="sval"></output><input id="soft" type="range" min="1" max="35" value="10"></label>
+<p class="thin">These sliders only adjust the preview. Core uses the original material’s glow area in game.</p></details>
+</section>
+<div class="editing"><section><h2><span class="step">02</span> Customize glow</h2>
+<fieldset id="tune">
+<label>Color preset<select id="preset"><option>Original emission</option><option>Roselia Mint</option><option>Custom tint</option></select></label>
+<div class="row" id="colors98" hidden><input type="color" id="color98" aria-label="Tint" value="#3DDCC1"><input id="hex98" class="hex" aria-label="Hex color" value="#3DDCC1" maxlength="7"></div>
+<label>Emission intensity <output id="amount"></output><input type="range" min="0" max="200" value="100" id="gain"></label>
+<p class="thin" id="tint98"></p>
+<p class="thin" id="included">Every XL pack includes Reference, Soft, Strong and Fixed. Choose your night strength in Penumbra.</p></fieldset>
+</section>
+<section><h2><span class="step">03</span> Export</h2>
+<label>Output<select id="kind"><option>Convert to Xela Luminis</option><option>Textures only</option></select></label>
+<div class="summary" id="name"></div>
+<p id="hint" class="thin"></p>
+<label><input type="checkbox" id="confirm98"> I checked the paths and have permission to use these files.</label>
+<button id="export98" disabled>Download converted eyes ↓</button><div role="status" id="out98"></div>
+</section></div></article>
+</main><script>'use strict'
+const Texture=(()=>{
+const ok=(x,msg)=>{if(!x)throw Error(msg||'Unsupported or damaged file.')}
+const view=a=>new DataView(a.buffer,a.byteOffset,a.length)
+const safe=p=>/^chara\/[a-z0-9_/-]+\.tex$/i.test(p)&&!p.includes('//')&&p.length<256
+const shape=(w,h)=>ok(w===h&&w>=4&&w<=4096&&!(w&(w-1)),'Use square power-of-two textures from 4 to 4096 pixels.')
+function encode(w,h,rgba){
+ shape(w,h)
+ const n=Math.min(13,Math.log2(w)+1)
+ const out=new Uint8Array(80+(4*w*w-1)*4/3),d=view(out)
+ d.setUint32(0,0x800000,true);d.setUint32(4,0x1450,true)
+ d.setUint16(8,w,true);d.setUint16(10,h,true);out[12]=1;out[14]=n
+ d.setUint32(20,1,true);d.setUint32(24,2,true)
+ let at=80
+ for(let level=0;level<n;level++){
+  d.setUint32(28+4*level,at,true)
+  for(let p=0;p<rgba.length;p+=4){out[at++]=rgba[p+2];out[at++]=rgba[p+1];out[at++]=rgba[p];out[at++]=rgba[p+3]}
+  if(w===1)break
+  const next=new Uint8Array(w*w)
+  for(let y=0;y<w;y+=2)for(let x=0;x<w;x+=2)for(let c=0;c<4;c++){
+   const p=4*(y*w+x)+c
+   next[y*w+x*2+c]=(rgba[p]+rgba[p+4]+rgba[p+w*4]+rgba[p+w*4+4]+2)>>2
+  }
+  rgba=next;w/=2
+ }
+ return out
+}
+function tex(bytes){
+ const d=view(bytes),w=d.getUint16(8,true),h=d.getUint16(10,true)
+ shape(w,h)
+ ok(d.getUint32(4,true)===0x1450&&d.getUint16(12,true)===1&&bytes[15]===0&&bytes[14]>0&&bytes[14]<=Math.log2(w)+1,'Use a 2D BGRA8 TEX (0x1450). Compressed TEX is unsupported.')
+ let end=80
+ for(let k=0;k<bytes[14];k++){
+  const offset=d.getUint32(28+4*k,true)
+  ok(offset>=end&&offset+4*(w>>k)**2<=bytes.length,'Invalid mip chain.')
+  end=offset+4*(w>>k)**2
+ }
+ return {w,bytes,offset:d.getUint32(28,true)}
+}
+async function decode(file){
+ ok(file.size<=96*1024*1024,'Texture too large.')
+ const bytes=new Uint8Array(await file.arrayBuffer()),d=view(bytes)
+ ok(bytes.length>=(/\.dds$/i.test(file.name)?128:/\.tex$/i.test(file.name)?80:24),'This texture file is incomplete.')
+ if(/\.tex$/i.test(file.name))return tex(bytes)
+ if(/\.dds$/i.test(file.name)){
+  const w=d.getUint32(16,true),h=d.getUint32(12,true)
+  shape(w,h)
+  const r=d.getUint32(92,true)
+  ok(d.getUint32(0,true)===0x20534444&&d.getUint32(4,true)===124&&d.getUint32(84,true)===0&&d.getUint32(88,true)===32&&[255,16711680].includes(r)&&d.getUint32(96,true)===65280&&d.getUint32(100,true)===16711935-r&&d.getUint32(112,true)===0&&bytes.length>=128+w*h*4,'Use uncompressed 32-bit RGBA or BGRA DDS.')
+  const pixels=bytes.slice(128,128+w*h*4)
+  for(let p=0;p<pixels.length;p+=4){
+   if(r!==255){const v=pixels[p];pixels[p]=pixels[p+2];pixels[p+2]=v}
+   if(!d.getUint32(104,true))pixels[p+3]=255
+  }
+  return tex(encode(w,h,pixels))
+ }
+ ok(d.getUint32(0)===0x89504e47&&d.getUint32(4)===0x0d0a1a0a,'Select a PNG, TEX or DDS file.')
+ shape(d.getUint32(16),d.getUint32(20))
+ const im=await createImageBitmap(file,{colorSpaceConversion:'none',premultiplyAlpha:'none'})
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height
+ const g=c.getContext('2d');g.drawImage(im,0,0);im.close()
+ return tex(encode(c.width,c.height,g.getImageData(0,0,c.width,c.height).data))
+}
+function faceId(path){
+ const m=/^chara\/human\/(c\d{4})\/obj\/face\/(f\d{4})\/material\/(?:v\d{4}\/)?mt_\1\2_iri_[a-z]\.mtrl$/.exec(path)
+ return m?m[1]+m[2]:''
+}
+function materialPaths(bytes){
+ const d=view(bytes),u=p=>d.getUint16(p,true)
+ ok(bytes.length>=32&&bytes.length===u(4)&&bytes[12]===3&&d.getUint32(0,true)===0x1030000,'Expected a three-map iris material.')
+ const start=16+4*(3+bytes[13]+bytes[14]),end=start+u(8)
+ ok(end<=bytes.length)
+ function name(offset){
+  const p=start+offset,q=bytes.indexOf(0,p)
+  ok(p<end&&q>p&&q<end)
+  return new TextDecoder().decode(bytes.subarray(p,q)).toLowerCase()
+ }
+ ok(name(u(10))==='iris.shpk','Only iris.shpk materials are supported.')
+ const refs=[16,20,24].map(i=>name(u(i)))
+ ok(refs.every(safe)&&new Set(refs).size===3)
+ return refs
+}
+// Read type 2 binary files and type 4 texture mip chains from TexTools data.
+async function unpackSq(src,limit){
+ const d=view(src),u=i=>d.getUint16(i,true),v=i=>d.getUint32(i,true)
+ const head=v(0),type=v(4),size=v(8),count=v(20)
+ ok(head>=24&&head<=src.length&&size>0&&size<=limit&&count>0&&count<=8192&&[2,4].includes(type),'Unsupported or oversized TexTools entry.')
+ const out=new Uint8Array(type===4?Math.min(limit,size+128):size)
+ let cursor=0
+ async function block(pos,span){
+  ok(span>=16&&pos+span<=src.length&&v(pos)===16,'Invalid SqPack block.')
+  const c=v(pos+8),n=v(pos+12),len=c===32000?n:c
+  ok(n>0&&n<=65536&&cursor+n<=out.length&&len+16<=span,'Invalid SqPack size.')
+  const data=src.subarray(pos+16,pos+16+len)
+  if(c===32000){out.set(data,cursor);cursor+=n;return}
+  const stop=cursor+n
+  const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   if(cursor+value.length>stop){await reader.cancel();throw Error('Invalid compressed block.')}
+   out.set(value,cursor);cursor+=value.length
+  }
+  ok(cursor===stop,'Truncated compressed block.')
+ }
+ if(type===2){
+  ok(24+count*8<=head)
+  for(let i=0;i<count;i++)await block(head+v(24+i*8),u(28+i*8))
+ }else{
+  const table=24+count*20
+  ok(count<=16&&table<=head&&v(24)===80&&size>=80&&head+80<=src.length,'Unsupported TexTools texture layout.')
+  out.set(src.subarray(head,head+80));cursor=80
+  let index=0
+  for(let i=0;i<count;i++){
+   const p=24+i*20,total=v(p+16)
+   let pos=head+v(p)
+   ok(total>0&&index+total<=8192&&table+2*(index+total)<=head&&pos>=head+80)
+   for(let j=0;j<total;j++){
+    const span=u(table+2*index++)
+    await block(pos,span);pos+=span
+   }
+  }
+ }
+ if(type===4&&cursor>80&&Math.abs(cursor-size)<=128)return out.subarray(0,cursor)
+ ok(cursor===size,'Incomplete TexTools file.')
+ return out
+}
+async function texTools(files,read,str,filename){
+ const find=ext=>[...files.keys()].filter(k=>k.endsWith(ext))
+ const mpl=find('.mpl'),mpd=find('.mpd')
+ ok(mpl.length===1&&mpd.length===1,'Expected one TexTools manifest and data file.')
+ const text=str(await read(mpl[0],8388608)).trim()
+ let m
+ try{m=JSON.parse(text)}catch{
+  m=text.split(/\r?\n/).filter(s=>s.trim()&&!/^version/i.test(s.trim())).map(s=>JSON.parse(s))
+ }
+ if(m?.FullPath)m=[m]
+ if(Array.isArray(m))m={SimpleModsList:m}
+ const list=m.SimpleModsList||[],old=list.find(x=>x.ModPackEntry)?.ModPackEntry||{}
+ const meta={Name:m.Name||old.Name||filename.replace(/\.ttmp2?$/i,'')||'Eye mod',Author:m.Author||old.Author||'Unknown creator',Website:m.Url||old.Url||'',Description:m.Description||'',Version:m.Version||old.Version||''}
+ const data=await read(mpd[0],256*1024**2)
+ const virtual=new Map(),enc=new TextEncoder()
+ function add(k,obj){const b=enc.encode(JSON.stringify(obj));virtual.set(k,async()=>b)}
+ function maps(entries){
+  const Files=Object.create(null)
+  for(const entry of entries||[]){
+   const path=String(entry.FullPath||'').toLowerCase().replaceAll('\\','/')
+   if(!faceId(path)&&!safe(path))continue
+   const start=entry.ModOffset,size=entry.ModSize
+   ok(Number.isSafeInteger(start)&&Number.isSafeInteger(size)&&start>=0&&size>=24&&start+size<=data.length,'Invalid TexTools entry range.')
+   ok(!Files[path]&&virtual.size<4096,'Duplicate or excessive TexTools mappings.')
+   const k='entry/'+virtual.size
+   Files[path]=k
+   virtual.set(k,limit=>unpackSq(data.subarray(start,start+size),limit))
+  }
+  return Files
+ }
+ add('meta.json',meta)
+ add('default_mod.json',{Files:maps(list)})
+ let id=0
+ for(const page of m.ModPackPages||[])for(const group of page.ModGroups||[]){
+  const options=group.OptionList||[]
+  const Options=options.map(o=>({Name:o.Name,Files:maps(o.ModsJsons)}))
+  if(!Options.some(o=>Object.keys(o.Files).length))continue
+  add('group_'+(++id)+'.json',{Type:group.SelectionType,DefaultSettings:Math.max(0,options.findIndex(o=>o.IsChecked)),Options})
+ }
+ return virtual
+}
+async function inspect(bytes,materialsOnly=false,filename=""){
+ const d=view(bytes),u=p=>d.getUint16(p,true),v=p=>d.getUint32(p,true),str=a=>new TextDecoder().decode(a).replace(/^\uFEFF/,'')
+ let end=bytes.length-22
+ while(end>=0&&end>bytes.length-65560&&v(end)!==0x06054b50)end--
+ ok(end>=0&&v(end)===0x06054b50&&u(end+10)<=4096,'Choose a ZIP-format PMP, TTMP or TTMP2.')
+ const key=s=>s.replaceAll('\\','/').toLowerCase(),files=new Map()
+ let p=v(end+16)
+ for(let j=0;j<u(end+10);j++){
+  ok(v(p)===0x02014b50)
+  const k=key(str(bytes.subarray(p+46,p+46+u(p+28)))),off=v(p+42)
+  ok(!files.has(k)&&v(off)===0x04034b50)
+  files.set(k,{pos:off+30+u(off+26)+u(off+28),len:v(p+20),size:v(p+24),method:u(p+10),crc:v(p+16)})
+  p+=46+u(p+28)+u(p+30)+u(p+32)
+ }
+ let virtual
+ async function read(path,limit){
+  if(virtual){
+   const result=await virtual.get(key(path))(limit)
+   ok(result.length<=limit)
+   return result
+  }
+  const entry=files.get(key(path));ok(entry,'Missing archive entry.')
+  const {pos,len,size,method,crc}=entry
+  ok(size<=limit&&pos+len<=bytes.length&&[0,8].includes(method),'Unsupported ZIP entry.')
+  let a=bytes.subarray(pos,pos+len)
+  if(method===8){
+   const stream=new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+   let n=0;a=new Uint8Array(size)
+   while(true){const {value,done}=await stream.read();if(done)break
+    if(n+value.length>size){await stream.cancel();throw Error('Invalid ZIP size.')}
+    a.set(value,n);n+=value.length}
+   ok(n===size)
+  }
+  ok(a.length===size)
+  let c=-1;for(const x of a){c^=x;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}
+  ok((~c>>>0)===crc,'Archive checksum failed.')
+  return a
+ }
+ if([...files.keys()].some(k=>k.endsWith('.mpl'))&&!files.has('meta.json')){
+  virtual=await texTools(files,read,str,filename)
+  files.clear()
+  for(const k of virtual.keys())files.set(k,true)
+ }
+ // Reuse verified texture data only from the previous selection in this archive.
+ let lastMaps=new Map()
+ const manifests=new Map()
+ const rows=[];rows.faces=[];let budget=8388608
+ for(const k of files.keys())if(/^(meta|default_mod|group_[^/]+)\.json$/.test(k)){
+  const data=await read(k,Math.min(budget,2097152));budget-=data.length
+  const m=JSON.parse(str(data));manifests.set(k,m)
+  for(const o of [m.DefaultData||m,...(Array.isArray(m.Options)?m.Options:[])]){
+   for(const [path,file] of Object.entries(o.Files||{})){
+    const target=key(path)
+    if(faceId(target)&&typeof file==='string'&&files.has(key(file))&&rows.faces.length<512){
+     const variant=String(o.Name||'Default')
+     rows.faces.push({materialOnly:Object.keys(o.Files||{}).every(name=>faceId(key(name)))&&!Object.keys(o.FileSwaps||{}).length,patterns:refs=>patterns(k,refs),bundle:(refs,pick)=>bundle(k,o,refs,pick),path:target,variant,group:k,single:m.Type==='Single',preferred:m.Options?.[m.DefaultSettings]===o,label:faceId(target)+' · '+variant+(variant==='Off'?' (material active)':''),
+      load:async()=>({path:target,bytes:await read(file,65535)})})
+    }
+    if(safe(target)&&/eye|iri/.test(target)){
+     ok(rows.length<512,'Too many texture choices.')
+     rows.push({preferred:m.Type==='Single'&&Number.isInteger(m.DefaultSettings)&&m.Options?.[m.DefaultSettings]===o,owner:o,group:k,label:(o.Name||'Default')+' · '+target,path:target,load:async()=>{ok(typeof file==='string'&&files.has(key(file)),'Missing texture file for '+target);return tex(await read(file,96*1024*1024))}})
+    }
+   }
+  }
+ }
+ const credit=manifests.get('meta.json')
+ rows.credit=[credit?.Name,credit?.Author].filter(Boolean).join(' · ')
+ rows.sets=[]
+ for(const row of rows){
+  if(rows.sets.some(set=>set.owner===row.owner))continue
+  const refs=rows.filter(r=>r.owner===row.owner||r.group==='default_mod.json').map(r=>r.path)
+  rows.sets.push({owner:row.owner,label:(row.owner.Name||'Default')+' · '+row.group,load:()=>bundle(row.group,row.owner,refs)})
+ }
+ ok(materialsOnly==='auto'?rows.length||rows.faces.length:materialsOnly?rows.faces.length:rows.length,materialsOnly?'No mapped iris materials. Select a raw .mtrl file.':'No mapped eye textures found. Export your base texture separately.')
+ // Resolve only the selected option and the always-active default. Do not
+ // guess which color/texture an independent group or swap would provide.
+ function patterns(group,refs){
+  const paths=new Set(refs.map(key)),matched=[]
+  for(const [id,m] of manifests){
+   if(id===group||id==='default_mod.json'||id==='meta.json'||m.Type!=='Single'||!Array.isArray(m.Options))continue
+   if(!m.Options.some(o=>Object.keys(o.Files||{}).some(p=>paths.has(key(p)))))continue
+   if(m.Options.some(o=>Object.keys(o.Files||{}).some(p=>faceId(key(p)))||Object.keys(o.FileSwaps||{}).length))continue
+   matched.push({id,name:m.Name||'Texture pattern',options:m.Options,preferred:m.DefaultSettings})
+  }
+  return matched.length===1?matched[0]:null
+ }
+ async function bundle(group,option,refs,pick){
+  const meta=manifests.get('meta.json'),def=manifests.get('default_mod.json')
+  ok(typeof meta?.Name==='string'&&typeof meta.Author==='string','Missing creator metadata.')
+  const defaults=def?.DefaultData||def
+  ok(group==='default_mod.json'||manifests.get(group)?.Type==='Single','Choose a single-choice eye mod. Multi-select dependencies are unsupported.')
+  const paths=new Set(refs.map(key))
+  ok(paths.size<=12,'Too many texture references.')
+  const sources=new Map()
+  for(const [id,m] of manifests){
+   if(id==='meta.json')continue
+   const selected=id===pick?.id&&m.Type==='Single'?m.Options?.[pick.index]:null
+   for(const obj of [m.DefaultData||m,...(Array.isArray(m.Options)?m.Options:[])]){
+    if(selected&&obj!==selected&&m.Options.includes(obj))continue
+    if(id===group&&obj!==option&&id!=='default_mod.json')continue
+    for(const name of Object.keys(obj.FileSwaps||{}))ok(!paths.has(key(name)),'A texture requires a file swap. Export blocked.')
+    for(const [name,file] of Object.entries(obj.Files||{})){
+     const target=key(name)
+     if(!paths.has(target))continue
+     ok(obj===defaults||obj===option||obj===selected,'Another option group supplies '+name+'. Resolve it before conversion.')
+     ok(typeof file==='string'&&files.has(key(file)),'Missing texture file for '+name)
+     const prev=sources.get(target)
+     ok(!prev||prev===key(file),'Multiple sources for '+name+'. Export blocked.')
+     sources.set(target,key(file))
+    }
+   }
+  }
+  const missing=[...paths].filter(p=>!sources.has(p))
+  ok(!missing.length,'Incomplete texture set. Missing '+missing.join(', ')+'. Choose a full source PMP.')
+  let left=192*1024*1024
+  const maps=[],nextMaps=new Map()
+  for(const name of paths){
+   const file=sources.get(name)
+   const bytes=lastMaps.get(file)||await read(file,Math.min(left,96*1024*1024))
+   ok(bytes.length<=left,'Texture set exceeds 192 MiB.')
+   nextMaps.set(file,bytes)
+   left-=bytes.length
+   const t=view(bytes)
+   ok(bytes.length>80&&t.getUint16(8,true)>0&&t.getUint16(10,true)>0&&t.getUint32(28,true)>=80&&t.getUint32(28,true)<bytes.length,'Invalid texture header for '+name)
+   // Validate packed BGRA8 pixel ranges without imposing the loose-image shape restrictions.
+   if(t.getUint32(4,true)===0x1450){
+    const levels=bytes[14]&127,w=t.getUint16(8,true),h=t.getUint16(10,true)
+    ok(levels>=1&&levels<=13,'Invalid mip count for '+name)
+    let end=80
+    for(let k=0;k<levels;k++){
+     const off=t.getUint32(28+4*k,true)
+     ok(off>=end,'Overlapping mip data for '+name)
+     end=off+4*Math.max(1,w>>k)*Math.max(1,h>>k)
+     ok(end<=bytes.length,'Truncated mip data for '+name)
+    }
+   }
+   maps.push([name,bytes])
+  }
+  lastMaps=nextMaps
+  return {maps,meta,variant:option.Name||'Default'}
+ }
+ rows.faces.sort((a,b)=>Number(b.variant==='Off')-Number(a.variant==='Off'))
+ return rows
+}
+return {safe,encode,tex,decode,inspect,faceId,materialPaths}
+})()
+if(typeof module!=='undefined')module.exports=Texture
+</script><script>'use strict';
+// Xela Luminis 0.7. No external dependencies. See research/build_lab.py.
+const Studio = (() => {
+const maps=()=>typeof Texture!=='undefined'?Texture:require('./texture.js')
+const hash='ea385c20a5868019c1389a14b1588f2fafa0d8848575b2a3df7bc2d51116ef13'
+const enc=s=>new TextEncoder().encode(s)
+const check=(ok,msg='Unexpected shader layout. Export is blocked.')=>{if(!ok)throw Error(msg)}
+const read=(a,i)=>(a[i]|a[i+1]<<8|a[i+2]<<16|a[i+3]<<24)>>>0
+const put=(a,i,x)=>{for(let k=0;k<4;k++)a[i+k]=x>>>(8*k)}
+const floats=new DataView(new ArrayBuffer(4))
+function f(x){floats.setFloat32(0,x,true);return floats.getUint32(0,true)}
+const lit=x=>[0x4001,f(x)], vec=a=>[0x4002,...a.map(f),0]
+function op(code,...args){return [((args.length+1)<<24)|code,...args]}
+function linear(hex){
+ check(/^[a-f0-9]{6}$/i.test(hex),'Enter six hexadecimal digits.')
+ return hex.match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+}
+async function validate(a){
+ check(a.length===5780003,'Unsupported file size. Use a clean, unpacked DX11 iris.shpk.')
+ check(globalThis.crypto?.subtle,'Open via HTTPS, localhost or a browser that supports local Web Crypto.')
+ const h=new Uint8Array(await crypto.subtle.digest('SHA-256',a))
+ check(Array.from(h,x=>x.toString(16).padStart(2,'0')).join('')===hash,'Unknown shader revision. This build requires the exact supported iris.shpk.')
+}
+// DXBC file-format checksum with its custom final block.
+const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*2**32))
+const shifts=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21]
+function checksum(bytes){
+ const data=bytes.subarray(20), n=data.length, p=n-n%64, bits=n*8
+ const pad=new Uint8Array(p+(n-p>55?128:64)), end=pad.length-64
+ pad.set(data.subarray(0,p))
+ pad.set(data.subarray(p),p+(end===p?4:0));pad[n+(end===p?4:0)]=128
+ put(pad,end,bits);put(pad,end+60,(bits>>>2)|1)
+ const st=new Int32Array([0x67452301,0xefcdab89,0x98badcfe,0x10325476])
+ for(let pos=0;pos<pad.length;pos+=64){
+  let [a,b,c,d]=st
+  for(let i=0;i<64;i++){
+   let t,j
+   if(i<16){t=(b&c)|(~b&d);j=i}
+   else if(i<32){t=(d&b)|(~d&c);j=(5*i+1)%16}
+   else if(i<48){t=b^c^d;j=(3*i+5)%16}
+   else{t=c^(b|~d);j=7*i%16}
+   const v=(a+t+K[i]+read(pad,pos+j*4))|0,r=shifts[(i>>4)*4+(i&3)]
+   a=d;d=c;c=b;b=(b+((v<<r)|(v>>>(32-r))))|0
+  }
+  st[0]+=a;st[1]+=b;st[2]+=c;st[3]+=d
+ }
+ const out=new Uint8Array(16);st.forEach((v,i)=>put(out,i*4,v));return out
+}
+const XYZ=0x100246,weights=[0x4002,0x3e990abb,0x3f162c13,0x3dea747e,0]
+function corePatch(ops,i,j,t){
+ const k=ops.findIndex(r=>r[3]===0x208006&&r[4]===0&&r[5]===14)
+ const pick=({[0x100072]:XYZ,[0x1000d2]:0x100386})[ops[k]?.[1]]
+ check(k>0&&k<i&&i<j&&pick)
+ const rgb=[0x100072,t],src=[XYZ,t],w=[0x100082,t],sw=[0x10003a,t],v=[0x100ff6,t]
+ const x=[0x100012,t+1],sx=[0x10000a,t+1],dest=ops[j].slice(1,3)
+ const rows=[op(16,...w,...ops[i].slice(3)),op(50|8192,...w,...sw,...lit(-8),...lit(2.5)),
+  op(50,...x,...sw,...lit(-2),...lit(3)),op(56,...w,...sw,...sw),op(56,...w,...sw,...sx)]
+ for(const [tag,gain] of [[3076,3],[3075,1.5],[3077,5]]){
+  rows.push(op(24,0x100022,t+1,0x20800a,0,14,...lit(tag/4096)),
+   op(55,...x,0x10001a,t+1,...lit(gain),...(tag===3076?lit(0):sx)))
+ }
+ rows.push(op(56,...w,...sw,...sx))
+ ops.splice(j+1,0,op(50,...rgb,...src,...v,XYZ,dest[1]),op(24,...w,0x20801a,0,14,...lit(.025)),
+   op(55,...rgb,0x100006,t+1,...src,XYZ,dest[1]),op(55,...dest,...v,...src,XYZ,dest[1]))
+ ops.splice(i,0,...rows)
+ ops.splice(k+1,0,op(56,...rgb,pick,ops[k][2],0x4002,...Array(4).fill(f(1))))
+}
+async function core(bytes){
+ const out=await build(bytes,['',0,'',0,true,100,10,false,true])
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',out))
+ check(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')==='5e95ed20629b582ac7bda19508d10e5486fa801434db8f1078eca180f34641b6','Core parity check failed. Export blocked.')
+ return out
+}
+function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=false]){
+ const code=read(part,44),stats=read(part,48)
+ check(read(part,28)===5 && read(part,code)===0x58454853 && code+8+read(part,code+4)===stats)
+ const ops=[]
+ for(let pos=code+16;pos<stats;){
+  const head=read(part,pos),len=(head&2047)===53?read(part,pos+4):(head>>>24)&127
+  check(len&&pos+4*len<=stats)
+  ops.push(Array.from({length:len},(_,k)=>read(part,pos+4*k)));pos+=4*len
+ }
+ const hits=[]
+ ops.forEach((row,k)=>{
+  if(row[0]!==0xa000010||row[3]!==XYZ||!weights.every((v,j)=>row[5+j]===v)||ops[k+1]?.[0]!==0x7000034)return
+  for(let j=k+2;j<=k+4;j++){
+   const x=ops[j]
+   if(x[0]===0x9000032&&x[1]===0x100072&&x[3]===XYZ&&x[4]===row[4]&&[XYZ,0x100796].includes(x[5])&&x[7]===XYZ){hits.push([k,j]);break}
+   if(![50,56].includes(x[0]&2047)||x[1]!==0x100072||x[2]===row[4])break
+  }
+ })
+ if(!hits.length)return part
+ const [dot,j]=hits[0],orig=ops[j],decl=ops.findIndex(x=>x[0]===0x2000068),t=ops[decl][1]
+ const at=ops.findIndex((x,k)=>k>=3&&x[0]===0x7000031&&x[5]===0x4001&&x[6]===f(1)&&[75,52,14].every((v,l)=>(ops[k-3+l][0]&2047)===v))
+ check(hits.length===1&&decl<at&&at<j&&t===read(part,stats+12)&&t<=30)
+ ops[decl][1]+=2
+ if(isCore)corePatch(ops,dot,j,t)
+ else {
+ const i=ip/100,s=sp/100,outer=linear(b).map(v=>v*s),delta=linear(a).map((v,k)=>v*i-outer[k])
+ const light=orig.slice(3,5),scratch=[0x100072,t],w=[0x100082,t],scalar=[0x10003a,t]
+ // Fixed mode holds the native maximum blend weight at 0.45.
+ ops.splice(j,1,
+  op(16,...w,...light,...weights),
+  op(50|8192,...w,...scalar,...lit(adaptive?(night?-1.6:-.30):0),...lit(adaptive&&night?.85:.45)),
+  op(50,0x100022,t,0x10000a,t,...lit(s-i),...lit(-s)),
+  op(50,0x100072,t+1,0x100006,t,...vec(delta),...vec(outer)),
+  op(50,...scratch,...light,0x100556,t,XYZ,t+1),
+  op(50,...scratch,XYZ,t,0x100ff6,t,...light),
+  op(50,...orig.slice(1,3),XYZ,t,...orig.slice(5)))
+ ops.splice(at,0,op(50|8192,0x100012,t,...ops[at].slice(3,5),...lit(-100/soft),...lit(radius/soft)))
+ }
+ const words=ops.flat(),shift=8+words.length*4-read(part,code+4)
+ const out=new Uint8Array(part.length+shift)
+ out.set(part.subarray(0,code+16));out.set(part.subarray(stats),stats+shift)
+ words.forEach((v,k)=>put(out,code+16+4*k,v))
+ put(out,24,out.length);put(out,48,stats+shift);put(out,code+4,8+4*words.length);put(out,code+12,words.length+2)
+ for(const [index,n] of (isCore?[[0,17],[1,2],[4,12],[20,5]]:[[0,7],[1,2],[4,7]]))put(out,stats+shift+8+4*index,read(part,stats+8+4*index)+n)
+ out.set(checksum(out),4);return out
+}
+async function build(data,settings,scale=100){
+ const src=new Uint8Array(data),cfg=settings.slice()
+ await validate(src)
+ check([cfg[1],cfg[3]].every(x=>Number.isInteger(x)&&x>=0&&x<=100)&&typeof cfg[4]==='boolean')
+ check(Number.isInteger(scale)&&scale>0&&scale<=100)
+ cfg[1]=cfg[1]*scale/100;cfg[3]=cfg[3]*scale/100
+ const code=read(src,16),end=read(src,20),starts=[]
+ for(let p=0;p<end;p++)if(src[p]===68&&read(src,p)===0x43425844)starts.push(p)
+ check(starts.length===168)
+ const out=new Uint8Array(src.length+65536)
+ let pos=starts[72],changed=0
+ out.set(src.subarray(0,pos))
+ for(let k=72;k<168;k++){
+  const at=starts[k],size=read(src,at+24)
+  check(at+size===(starts[k+1]??end))
+  let ref=-1
+  for(let p=0;p<=code-8;p++)if(read(src,p)===at-code&&read(src,p+4)===size){check(ref<0);ref=p}
+  check(ref>=0)
+  const part=src.subarray(at,at+size),updated=patch(part,cfg)
+  if(updated!==part)changed++
+  put(out,ref,pos-code);put(out,ref+4,updated.length);out.set(updated,pos);pos+=updated.length
+ }
+ check(changed===64)
+ put(out,20,pos);out.set(src.subarray(end),pos);pos+=src.length-end;put(out,12,pos)
+ return out.slice(0,pos)
+}
+function zip(entries){
+ const pieces=[],central=[];let pos=0
+ const u=n=>[n&255,n>>>8&255],l=n=>[...u(n),...u(n>>>16)]
+ for(const [name,bytes] of entries){
+ let crc=-1;for(let x of bytes){crc^=x;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+ const fn=enc(name),base=[...u(20),...u(0),...u(0),...u(0),...u(33),...l(~crc),...l(bytes.length),...l(bytes.length),...u(fn.length),0,0]
+ const head=new Uint8Array([80,75,3,4,...base,...fn]);pieces.push(head,bytes)
+ central.push(80,75,1,2,20,0,...base,...Array(10).fill(0),...l(pos),...fn);pos+=head.length+bytes.length
+ }
+ return new Blob([...pieces,new Uint8Array(central),new Uint8Array([80,75,5,6,0,0,0,0,...u(entries.length),...u(entries.length),...l(central.length),...l(pos),0,0])],{type:'application/octet-stream'})
+}
+// Only vary an existing zero-valued emission vector. Leave other materials alone.
+function emissionOffset(bytes,allowExisting=false){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length),u=i=>d.getUint16(i,true)
+ if(bytes.length<32)return -1
+ const h=16+4*(bytes[12]+bytes[13]+bytes[14])+bytes[15]+u(6)+u(8)
+ if(h+12>bytes.length)return -1
+ const table=h+12+8*u(h+2),end=table+8*u(h+4),data=end+12*u(h+6)
+ if(data+u(h)!==bytes.length)return -1
+ let pos=-1
+ for(let k=table;k<end;k+=8){
+  if(d.getUint32(k,true)!==0x38a64362)continue
+  if(pos>=0||u(k+6)!==12||u(k+4)%4||u(k+4)+12>u(h))return -1
+  pos=data+u(k+4)
+ }
+ return pos>=0&&allowExisting?pos:pos>=0&&bytes.subarray(pos,pos+12).every(v=>v===0)?pos:-1
+}
+const brightnessSteps=[['Trace',3],['Low',8],['Gentle',16],['Soft',35],['Medium',70],['Bright',100]]
+// Preserve each imported material independently. Never stack a shader on this mode.
+async function savedPack(rows,assets){
+ check(assets.length===3&&rows.length>=2&&rows.length<=64,'Expected three shared maps and a single face.')
+ const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
+ const group={Version:0,Name:'Glow brightness',Description:'Original materials plus lower emission levels where supported.',Priority:0,Type:'Single',DefaultSettings:0,Options:[]}
+ const meta={FileVersion:3,Name:'Xela Luminis - Saved glow '+maps().faceId(rows[0].path),Version:'0.8.0-alpha.8',Author:'Xela Shade',Website:'',ModTags:[],Description:'Private eye material presets. No shader override.'}
+ const files=[]
+ for(const [i,m] of assets.entries()){
+  check(maps().safe(m.path)&&!base.Files[m.path])
+  maps().tex(m.bytes)
+  base.Files[m.path]='eyes/'+i+'.tex';files.push([base.Files[m.path],m.bytes])
+ }
+ function add(name,bytes){
+  const file='eyes/level'+group.Options.length+'.mtrl'
+  files.push([file,bytes])
+  group.Options.push({...base,Name:name,Files:{[rows[0].path]:file}})
+ }
+ let bright
+ for(const row of rows){
+  const m=await row.load()
+  check(m.path===rows[0].path&&maps().faceId(m.path)&&maps().materialPaths(m.bytes).every(p=>base.Files[p]),'The saved material requires different maps.')
+  if(row.preferred)group.DefaultSettings=group.Options.length
+  add(row.variant,m.bytes)
+  if(row.variant==='Bright - Xela')bright=m.bytes
+ }
+ if(bright&&rows.some(r=>r.variant==='Medium - Xela')){
+  const pos=emissionOffset(bright,true)
+  if(pos>=0)for(const [name,pct] of [['No emission',0],...brightnessSteps.slice(0,4)]){
+   const bytes=new Uint8Array(bright),d=new DataView(bytes.buffer)
+   for(let k=pos;k<pos+12;k+=4)d.setFloat32(k,d.getFloat32(k,true)*pct/100,true)
+   add(name+' · '+pct+'%',bytes)
+  }
+ }
+ return zip([['meta.json',meta],['default_mod.json',base],['group_001_saved.json',group]].map(([k,v])=>[k,enc(JSON.stringify(v))]).concat(files))
+}
+async function pack(data,settings,assets=[],face=null,progress=()=>{}){
+ const cfg=settings.slice(),shader=data?await build(data,cfg):null
+ const [a,i,b,s,adaptive]=cfg,mode=adaptive?(cfg[7]?'Night boost':'Adaptive'):'Fixed'
+ const label=a+' '+i+'% / '+b+' '+s+'%'
+ const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
+ const meta={FileVersion:3,Name:'Xela Luminis - '+mode+' '+label.replace(' / ',' + '),Version:'0.8.0-alpha.7',Author:'Xela Shade',Website:'',ModTags:[],Description:'Shared iris shader. Disable other iris shader packs.'}
+ const group={Version:0,Name:'Iris / Sclera',Description:mode,Priority:0,Type:'Single',DefaultSettings:0,Options:[{...base,Name:'Original - pass through'},{...base,Name:label,Files:{'shader/sm5/shpk/iris.shpk':'shaders/'+cfg.slice(0,4).join('_')+'.shpk'}}]}
+ const custom=group.Options[1],entries=[]
+ if(shader)entries.push([Object.values(custom.Files)[0],shader])
+ else {custom.Files={};custom.Name='Textures';meta.Name='Xela Luminis - Textures';group.Name='Eye textures';group.Description='Original or custom'}
+ if(assets.length){
+  check(assets.length<=3)
+  for(const [k,{path,bytes}] of assets.entries()){
+   check(maps().safe(path)&&!custom.Files[path],'Check texture paths for duplicates.')
+   maps().tex(bytes)
+   const entry='textures/eye'+k+'.tex'
+   custom.Files[path]=entry;entries.push([entry,bytes])
+  }
+  if(shader)meta.Name+=' + textures'
+  else meta.Description='Texture replacements only. Requires a compatible material.'
+ }
+ if(face){
+  const id=maps().faceId(face.path)
+  check(shader&&id&&assets.length===3,'Choose a face, shader and all three textures.')
+  check(maps().materialPaths(face.bytes).every(p=>assets.some(a=>a.path===p)),'This material uses different texture paths. Choose its matching base, normal and mask.')
+  if(cfg[7]&&adaptive){
+   const at=emissionOffset(face.bytes,true)
+   check(at>=0,'Cannot isolate constant emission in this material. Turn off Night boost.')
+   const copy=new Uint8Array(face.bytes)
+   copy.fill(0,at,at+12)
+   face={...face,bytes:copy}
+  }
+  custom.Files[face.path]='materials/'+id+'.mtrl'
+  entries.push([custom.Files[face.path],face.bytes])
+  custom.Name=id+' · '+label
+  const offset=emissionOffset(face.bytes)
+  if(!(cfg[7]&&adaptive)&&offset>=0&&i>0&&a!=='000000'){
+   group.Name='Glow brightness'
+   group.Description='Extra material emission in the iris color. Start low to preserve texture detail.'
+   custom.Name='Base glow · 0% extra'
+   for(const [level,pct] of brightnessSteps){
+    const bytes=new Uint8Array(face.bytes),d=new DataView(bytes.buffer)
+    linear(a).forEach((channel,k)=>d.setFloat32(offset+4*k,channel*(i/100)*(pct/100),true))
+    const file='materials/'+id+'_'+pct+'.mtrl'
+    entries.push([file,bytes])
+    group.Options.push({...custom,Name:level+' · '+pct+'%',Files:{...custom.Files,[face.path]:file}})
+   }
+  }
+  meta.Name='Xela Luminis - '+id+' '+mode+' '+label.replace(' / ',' + ')
+ }
+ if(shader){
+  const key='shader/sm5/shpk/iris.shpk'
+  const off={...custom,Name:'No Studio glow · keep eyes',Files:{...custom.Files}}
+  delete off.Files[key]
+  if(group.Options.length===2&&(i||s)){
+   group.Name='Glow brightness'
+   group.Description=cfg[7]&&adaptive?'Night boost responds to scene light. Included face emission is disabled.':'Scales both shader strengths together. Bright keeps your exact settings. Existing material emission stays unchanged.'
+   group.Options.pop()
+   for(const [level,pct] of brightnessSteps){
+    progress(level)
+    const file=pct===100?custom.Files[key]:'shaders/glow_'+pct+'.shpk'
+    if(pct!==100)entries.push([file,await build(data,cfg,pct)])
+    group.Options.push({...custom,Name:level+' · '+pct+'%',Files:{...custom.Files,[key]:file}})
+   }
+  }
+  if(assets.length&&(i||s))group.Options.splice(1,0,off)
+ }
+ check(entries.length,'Choose a shader or texture.')
+ return zip([['meta.json',meta],['default_mod.json',base],['group_001_lab.json',group]].map(([n,x])=>[n,enc(JSON.stringify(x,null,2))]).concat(entries))
+}
+return {core,zip,savedPack,emissionOffset,build,pack,validate,linear,checksum,hash}
+})()
+if(typeof module!=='undefined')module.exports=Studio
+</script><script>const $=id=>document.getElementById(id)
+const eyeGuide=[["Hyur","Male","Midlander",1,"11","01","01"],["Hyur","Male","Midlander",2,"11","01","01"],["Hyur","Male","Midlander",3,"11","01","01"],["Hyur","Male","Midlander",4,"12","01","01"],["Hyur","Male","Midlander",5,"11","01","01"],["Hyur","Male","Midlander",6,"11","01","01"],["Hyur","Male","Midlander",7,"11","01","01"],["Hyur","Male","Highlander",1,"11","01","01"],["Hyur","Male","Highlander",2,"11","01","01"],["Hyur","Male","Highlander",3,"11","01","01"],["Hyur","Male","Highlander",4,"11","01","01"],["Elezen","Male","Wildwood",1,"09","01","01"],["Elezen","Male","Duskwight",1,"09","01","01"],["Elezen","Male","Wildwood",2,"09","01","01"],["Elezen","Male","Duskwight",2,"09","01","01"],["Elezen","Male","Wildwood",3,"09","01","01"],["Elezen","Male","Duskwight",3,"09","01","01"],["Elezen","Male","Wildwood",4,"09","01","01"],["Elezen","Male","Duskwight",4,"09","01","01"],["Miqo'te","Male","Seeker of the Sun",1,"02","01","01"],["Miqo'te","Male","Keeper of the Moon",1,"03","01","01"],["Miqo'te","Male","Seeker of the Sun",2,"02","01","01"],["Miqo'te","Male","Keeper of the Moon",2,"03","01","01"],["Miqo'te","Male","Seeker of the Sun",3,"02","01","01"],["Miqo'te","Male","Keeper of the Moon",3,"03","01","01"],["Miqo'te","Male","Seeker of the Sun",4,"02","01","01"],["Miqo'te","Male","Keeper of the Moon",4,"03","01","01"],["Roegadyn","Male","Sea Wolves",1,"09","01","01"],["Roegadyn","Male","Hellsguard",1,"09","01","01"],["Roegadyn","Male","Sea Wolves",2,"09","01","01"],["Roegadyn","Male","Hellsguard",2,"09","01","01"],["Roegadyn","Male","Sea Wolves",3,"09","01","01"],["Roegadyn","Male","Hellsguard",3,"09","01","01"],["Roegadyn","Male","Sea Wolves",4,"09","01","01"],["Roegadyn","Male","Hellsguard",4,"09","01","01"],["Lalafell","Male","Plainsfolk",1,"04","01","01"],["Lalafell","Male","Dunesfolk",1,"05","04","01"],["Lalafell","Male","Plainsfolk",2,"04","01","01"],["Lalafell","Male","Dunesfolk",2,"05","04","01"],["Lalafell","Male","Plainsfolk",3,"04","01","01"],["Lalafell","Male","Dunesfolk",3,"05","04","01"],["Lalafell","Male","Plainsfolk",4,"04","01","01"],["Lalafell","Male","Dunesfolk",4,"05","04","01"],["Hrothgar","Male","Helions",1,"06","06","06"],["Hrothgar","Male","The Lost",1,"07","06","06"],["Hrothgar","Male","Helions",2,"06","06","06"],["Hrothgar","Male","The Lost",2,"07","06","06"],["Hrothgar","Male","Helions",3,"06","06","06"],["Hrothgar","Male","The Lost",3,"07","06","06"],["Hrothgar","Male","Helions",4,"06","06","06"],["Hrothgar","Male","The Lost",4,"07","06","06"],["Hrothgar","Male","Helions",5,"06","06","06"],["Hrothgar","Male","The Lost",5,"07","06","06"],["Hrothgar","Male","Helions",6,"06","06","06"],["Hrothgar","Male","The Lost",6,"07","06","06"],["Hrothgar","Male","Helions",7,"06","06","06"],["Hrothgar","Male","The Lost",7,"07","06","06"],["Hrothgar","Male","Helions",8,"06","06","06"],["Hrothgar","Male","The Lost",8,"07","06","06"],["Au Ra","Male","Raen",1,"14","04","01"],["Au Ra","Male","Raen",2,"14","04","01"],["Au Ra","Male","Raen",3,"14","04","01"],["Au Ra","Male","Raen",4,"14","04","01"],["Au Ra","Male","Xaela",1,"14","04","01"],["Au Ra","Male","Xaela",2,"14","04","01"],["Au Ra","Male","Xaela",3,"14","04","01"],["Au Ra","Male","Xaela",4,"14","04","01"],["Viera","Male","Rava",1,"11","01","01"],["Viera","Male","Veena",1,"01","01","01"],["Viera","Male","Rava",2,"11","01","01"],["Viera","Male","Veena",2,"01","01","01"],["Viera","Male","Rava",3,"11","01","01"],["Viera","Male","Veena",3,"01","01","01"],["Viera","Male","Rava",4,"11","01","01"],["Viera","Male","Veena",4,"01","01","01"],["Hyur","Female","Midlander",1,"01","01","01"],["Hyur","Female","Midlander",2,"01","01","01"],["Hyur","Female","Midlander",3,"01","01","01"],["Hyur","Female","Midlander",4,"01","01","01"],["Hyur","Female","Midlander",5,"01","01","01"],["Hyur","Female","Highlander",1,"11","01","01"],["Hyur","Female","Highlander",2,"11","01","01"],["Hyur","Female","Highlander",3,"11","01","01"],["Hyur","Female","Highlander",4,"11","01","01"],["Elezen","Female","Wildwood",1,"09","01","01"],["Elezen","Female","Duskwight",1,"09","01","01"],["Elezen","Female","Wildwood",2,"09","01","01"],["Elezen","Female","Duskwight",2,"09","01","01"],["Elezen","Female","Wildwood",3,"09","01","01"],["Elezen","Female","Duskwight",3,"09","01","01"],["Elezen","Female","Wildwood",4,"09","01","01"],["Elezen","Female","Duskwight",4,"09","01","01"],["Miqo'te","Female","Seeker of the Sun",1,"02","01","01"],["Miqo'te","Female","Keeper of the Moon",1,"03","01","01"],["Miqo'te","Female","Seeker of the Sun",2,"02","01","01"],["Miqo'te","Female","Keeper of the Moon",2,"03","01","01"],["Miqo'te","Female","Seeker of the Sun",3,"02","01","01"],["Miqo'te","Female","Keeper of the Moon",3,"03","01","01"],["Miqo'te","Female","Seeker of the Sun",4,"02","01","01"],["Miqo'te","Female","Keeper of the Moon",4,"03","01","01"],["Roegadyn","Female","Sea Wolves",1,"10","01","01"],["Roegadyn","Female","Hellsguard",1,"10","01","01"],["Roegadyn","Female","Sea Wolves",2,"10","01","01"],["Roegadyn","Female","Hellsguard",2,"10","01","01"],["Roegadyn","Female","Sea Wolves",3,"10","01","01"],["Roegadyn","Female","Hellsguard",3,"10","01","01"],["Roegadyn","Female","Sea Wolves",4,"10","01","01"],["Roegadyn","Female","Hellsguard",4,"10","01","01"],["Lalafell","Female","Plainsfolk",1,"04","01","01"],["Lalafell","Female","Dunesfolk",1,"05","04","01"],["Lalafell","Female","Plainsfolk",2,"04","01","01"],["Lalafell","Female","Dunesfolk",2,"05","04","01"],["Lalafell","Female","Plainsfolk",3,"04","01","01"],["Lalafell","Female","Dunesfolk",3,"05","04","01"],["Lalafell","Female","Plainsfolk",4,"04","01","01"],["Lalafell","Female","Dunesfolk",4,"05","04","01"],["Au Ra","Female","Raen",1,"10","01","01"],["Au Ra","Female","Raen",2,"10","01","01"],["Au Ra","Female","Raen",3,"10","01","01"],["Au Ra","Female","Raen",4,"10","01","01"],["Au Ra","Female","Xaela",1,"10","01","01"],["Au Ra","Female","Xaela",2,"10","01","01"],["Au Ra","Female","Xaela",3,"10","01","01"],["Au Ra","Female","Xaela",4,"10","01","01"],["Hrothgar","Female","Helions",1,"06","06","06"],["Hrothgar","Female","The Lost",1,"07","06","06"],["Hrothgar","Female","Helions",2,"06","06","06"],["Hrothgar","Female","The Lost",2,"07","06","06"],["Hrothgar","Female","Helions",3,"06","06","06"],["Hrothgar","Female","The Lost",3,"07","06","06"],["Hrothgar","Female","Helions",4,"06","06","06"],["Hrothgar","Female","The Lost",4,"07","06","06"],["Viera","Female","Rava",1,"01","01","01"],["Viera","Female","Rava",2,"01","01","01"],["Viera","Female","Rava",3,"01","01","01"],["Viera","Female","Rava",4,"01","01","01"],["Viera","Female","Veena",1,"12","01","01"],["Viera","Female","Veena",2,"12","01","01"],["Viera","Female","Veena",3,"12","01","01"],["Viera","Female","Veena",4,"12","01","01"]]
+const faceFields=['race','gender','clan','faceNumber']
+const raceCodes={Midlander:1,Highlander:3,Elezen:5,"Miqo'te":7,Roegadyn:9,Lalafell:11,'Au Ra':13,Hrothgar:15,Viera:17}
+function faceCode([race,gender,clan,number]){
+ const code=raceCodes[race==='Hyur'?clan:race]+Number(gender==='Female')
+ const second=['Duskwight','Keeper of the Moon','Hellsguard','Dunesfolk','Xaela','The Lost','Veena'].includes(clan)
+ return 'c'+String(code).padStart(2,'0')+'01f'+String(Number(number)+(second?100:0)).padStart(4,'0')
+}
+const byCode=new Map(eyeGuide.map(row=>[faceCode(row),row]))
+let guideRows=eyeGuide,guideCallback=null,chosenCode='',currentRow
+function showPaths(){
+ let candidates=guideRows
+ for(const [i,id] of faceFields.entries()){
+  const picker=$(id),old=picker.value,values=[...new Set(candidates.map(row=>String(row[i])))]
+  picker.replaceChildren(...values.map(value=>new Option(value,value)))
+  picker.value=values.includes(old)?old:values[0]
+  picker.disabled=values.length===1
+  picker.onchange=()=>{
+   showPaths()
+   chosenCode=currentRow.code||faceCode(currentRow)
+   $('faceNote').textContent=guideRows===eyeGuide?'Choose a face for the texture path guide.':'Only faces included in this pack are shown.'
+   return guideCallback?.(chosenCode)
+  }
+  candidates=candidates.filter(row=>String(row[i])===picker.value)
+ }
+ currentRow=candidates[0]
+ const box=$('guidePaths')
+ box.replaceChildren()
+ if(currentRow.code){$('lookup').hidden=true;return currentRow}
+ $('lookup').hidden=false
+ for(const [i,kind] of ['base','norm','mask'].entries()){
+  const label=document.createElement('label'),field=document.createElement('input')
+  label.textContent=['Base','Normal','Mask'][i]
+  field.readOnly=true;field.value='chara/common/texture/eye/eye'+currentRow[4+i]+'_'+kind+'.tex'
+  field.onclick=field.onfocus=()=>field.select()
+  label.append(field);box.append(label)
+ }
+ return currentRow
+}
+function setFaces(ids,callback,show=false){
+ guideCallback=callback
+ const codes=[...new Set(ids)]
+ guideRows=codes.length?codes.map(code=>byCode.get(code)||Object.assign(['Custom','Custom','Custom',code],{code})):eyeGuide
+ $('character').hidden=!codes.length&&!show
+ const preferred=chosenCode&&guideRows.find(r=>(r.code||faceCode(r))===chosenCode)
+ const row=preferred||guideRows[0]
+ for(const [i,id] of faceFields.entries()){
+  $(id).replaceChildren(new Option(String(row[i]),String(row[i])))
+  $(id).value=String(row[i])
+ }
+ showPaths()
+ const warning=chosenCode&&!preferred&&codes.length
+ $('faceNote').textContent=warning?'Your previous face is unavailable. Check the supported face shown above before exporting.':codes.length?'Only faces included in this pack are shown.':'Choose a face for the texture path guide.'
+ return currentRow.code||faceCode(currentRow)
+}
+showPaths()
+</script><script>// Fit the glow in 360 × 360 preview space. Sample contrast across a circle
+// and reward edges that continue around the iris, including low-saturation eyes.
+function fitIris(pixels){
+ const rays=Array.from({length:40},(_,i)=>[Math.cos(i*Math.PI/20),Math.sin(i*Math.PI/20)])
+ let best={score:0}
+ function search(cx,cy,span,step,min,max,dr,gap){
+  for(let x=cx-span;x<=cx+span;x+=step)for(let y=cy-span;y<=cy+span;y+=step){
+   const limit=Math.min(max,178-gap-Math.max(Math.abs(x),Math.abs(y)))
+   for(let r=min;r<=limit;r+=dr){
+    let score=0,hits=0
+    for(const [dx,dy] of rays){
+     const a=(Math.floor(192+(x+dx*(r-gap))*384/360)+384*Math.floor(192+(y+dy*(r-gap))*384/360))*4
+     const b=(Math.floor(192+(x+dx*(r+gap))*384/360)+384*Math.floor(192+(y+dy*(r+gap))*384/360))*4
+     const contrast=(Math.abs(pixels[a]-pixels[b])+Math.abs(pixels[a+1]-pixels[b+1])+Math.abs(pixels[a+2]-pixels[b+2]))/3
+     if(contrast>10)hits++
+     score+=Math.min(contrast,90)
+    }
+    score*=hits/40*Math.min(1,r/68)
+    if(hits>=26&&score>best.score)best={score,x,y,r}
+   }
+  }
+ }
+ search(0,0,48,6,40,172,3,5)
+ if(!best.score)return null
+ const coarse=best
+ best={score:0}
+ search(coarse.x,coarse.y,6,1,Math.max(38,coarse.r-7),coarse.r+7,1,2)
+ return best.score?best:coarse
+}
+if(typeof module!=='undefined')module.exports=fitIris
+</script><script>let daylight=false,lastBase,bitmap,previewPixels
+function fitStatus(text){
+ $('fitStatus').textContent=text
+ $('fitStatus').hidden=!text
+}
+function resetFit(){
+ $('rad').value='100';$('soft').value='10'
+ $('xFit').value=$('yFit').value='0'
+ fitStatus('')
+}
+$('align').onclick=()=>{
+ if(!previewPixels)return
+ const fit=fitIris(previewPixels)
+ if(!fit){fitStatus('No clear iris edge. Open Advanced to adjust the glow manually.');return}
+ $('rad').value=String(Math.round(fit.r*100/124))
+ $('xFit').value=String(fit.x);$('yFit').value=String(fit.y)
+ $('rad').oninput()
+ fitStatus('Aligned to the iris edge · preview only.')
+}
+$('resetFit').onclick=()=>{resetFit();$('rad').oninput()}
+for(const id of ['xFit','yFit'])$(id).oninput=()=>$('rad').oninput()
+function drawPreview(maps,rgb,night){
+ const canvas=$('eye'),ctx=canvas.getContext('2d')
+
+ $('light').textContent=daylight?'View at night':'View in daylight'
+ const base=maps?.find(([name])=>/_(base|d)\.tex$/i.test(name))?.[1]
+ if(base!==lastBase){
+  lastBase=base;bitmap=null;previewPixels=null;resetFit()
+  if(base)try{
+   const {bytes,w,offset}=Texture.tex(base),b=document.createElement('canvas')
+   b.width=b.height=384
+   const g=b.getContext('2d'),img=g.createImageData(384,384)
+   for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+    const p=offset+4*(Math.floor(y*w/384)*w+Math.floor(x*w/384)),i=4*(384*y+x)
+    img.data.set([bytes[p+2],bytes[p+1],bytes[p],255],i)
+   }
+   g.putImageData(img,0,0);bitmap=b;previewPixels=img.data
+  }catch{}
+ }
+ $('align').disabled=!previewPixels
+ const radius=124*Number($('rad').value)/100,soft=Number($('soft').value)/100
+ const x=Number($('xFit').value),y=Number($('yFit').value)
+ $('resetFit').disabled=radius===124&&soft===.1&&!x&&!y
+ $('rval').textContent=$('rad').value+'%';$('sval').textContent=$('soft').value+'%'
+ $('xval').textContent=x+' px';$('yval').textContent=y+' px'
+ $('art').textContent=(daylight?'DAY':'NIGHT')+(bitmap?'  /  BASE MAP':'  /  SAMPLE')
+ $('caption').textContent=bitmap?'Base texture with simulated lighting. Geometry and shading vary in game.':'Sample iris. A readable BGRA8 base map replaces this illustration.'
+ ctx.clearRect(0,0,720,360);ctx.save();ctx.translate(360,180)
+ if(bitmap){
+  ctx.drawImage(bitmap,-180,-180,360,360)
+  ctx.fillStyle=daylight?'#0001':'#02071299';ctx.fillRect(-180,-180,360,360)
+ }else{
+  const grad=ctx.createRadialGradient(0,0,36,0,0,126)
+  grad.addColorStop(0,'#96beba');grad.addColorStop(.65,'#426e72');grad.addColorStop(1,'#0b141f')
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,128,0,7);ctx.fill()
+  for(let i=0;i<400;i++){
+   ctx.rotate(Math.PI/200);ctx.strokeStyle=i%3?'#c8f5ed40':'#040c2080'
+   ctx.beginPath();ctx.moveTo(40+i*31%46,0);ctx.lineTo(88+i*17%38,3);ctx.stroke()
+  }
+  ctx.fillStyle=daylight?'#05102018':'#02101b88';ctx.beginPath();ctx.arc(0,0,128,0,7);ctx.fill()
+ }
+ const c=rgb||(!maps?.length?[.055,.36,.285]:null)
+ if(c&&c.length===3&&c.every(Number.isFinite)){
+  const boost=daylight?1:[1.75,1.35,2.25,1][night]
+  const glow=ctx.createRadialGradient(x,y,0,x,y,radius)
+  glow.addColorStop(0,'transparent');glow.addColorStop(.32,'rgba('+c.map(v=>Math.min(255,Math.max(0,v*255*boost))).join(',')+',0.85)')
+  glow.addColorStop(1-soft*.95, 'rgba('+c.map(v=>Math.min(255,Math.max(0,v*255*boost))).join(',')+',0.55)')
+  glow.addColorStop(1,'transparent');ctx.globalCompositeOperation='screen';ctx.fillStyle=glow;ctx.fillRect(-180,-180,360,360)
+ }
+ if(!bitmap){
+  ctx.globalCompositeOperation='source-over'
+  for(const [x,y,r,fill] of [[0,0,40,'#040910'],[-44,-58,15,'#ebffffcd'],[-17,-70,6,'#fff9']]){
+   ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill()
+  }
+ }
+ ctx.restore()
+}
+</script><script>'use strict';
+(()=>{
+const el=id=>document.getElementById(id+'98'), E=id=>document.getElementById(id)
+const check=(ok,msg='Malformed material layout.')=>{if(!ok)throw Error(msg)}
+const ids=[0x7DABA471,0x8EA14846,0x7918D232], tint=0x38A64362
+const hex=x=>'0x'+x.toString(16).padStart(8,'0').toUpperCase()
+function parse(bytes){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length)
+ const u=p=>d.getUint16(p,true),v=p=>d.getUint32(p,true)
+ check(bytes.length>=32&&bytes.length===u(4)&&v(0)===0x1030000,'Expected a raw 0x01030000 material.')
+ const start=16+4*(bytes[12]+bytes[13]+bytes[14]),end=start+u(8),h=end+bytes[15]+u(6)
+ check(h+12<=bytes.length)
+ function name(off){
+  const p=start+off,q=bytes.indexOf(0,p)
+  check(p<end&&q>p&&q<end,'Broken material string reference.')
+  return new TextDecoder().decode(bytes.subarray(p,q))
+ }
+ check(name(u(10))==='iris.shpk','Only iris.shpk materials are supported.')
+ const refs=Array.from({length:bytes[12]},(_,i)=>name(u(16+4*i)))
+ check(refs.length>=2&&refs.every(Texture.safe),'Expected at least two standard game texture paths.')
+ const table=h+12+8*u(h+2),stop=table+8*u(h+4),base=bytes.length-u(h)
+ check(stop+12*u(h+6)===base)
+ const keys=[],fields=new Map(),seen=new Uint8Array(u(h))
+ for(let p=h+12;p<table;p+=8)keys.push(hex(v(p))+' → '+hex(v(p+4)))
+ for(let p=table;p<stop;p+=8){
+  const id=v(p),off=u(p+4),len=u(p+6)
+  check(!fields.has(id)&&off+len<=seen.length&&off%4===0&&len%4===0,'Invalid or duplicate material constant.')
+  for(let j=off;j<off+len;j++){check(!seen[j],'Overlapping constants.');seen[j]=1}
+  fields.set(id,{pos:base+off,len})
+ }
+ const missing=ids.filter(id=>fields.get(id)?.len!==4)
+ check(!missing.length,'Missing or incompatible emission controls · '+missing.map(hex).join(', ')+'. No files changed.')
+ const values=ids.map(id=>d.getFloat32(fields.get(id).pos,true))
+ check(values.every(Number.isFinite),'Invalid emission values.')
+ const rgb=fields.get(tint)?.len===12?[0,4,8].map(n=>d.getFloat32(fields.get(tint).pos+n,true)):null
+ check(!rgb||rgb.every(Number.isFinite),'Invalid tint.')
+ return {bytes,fields,rgb,refs,keys,values}
+}
+const payload=(Name='',Files={})=>({Name,Files,Priority:0,Description:'',FileSwaps:{},Manipulations:[]})
+const json=(k,obj)=>[k+'.json',new TextEncoder().encode(JSON.stringify(obj,null,2))]
+const meta=(name,Description)=>json('meta',{FileVersion:3,Name:'Xela Luminis - '+name+' v0.9.8',Description,Version:'0.9.8',Author:'Xela Shade',Website:'',ModTags:[]})
+function convertedName(source){
+ // Only remove the generated suffix used by the old Eye Studio exporter.
+ const legacy=/^(?:Xela Luminis\s+[-–—]|\[XL\])/i.test(source.trim())
+ const clean=legacy?source.trim().replace(/ · [^·]+ · mt_c\d{4}f\d{4}_iri_[a-z] v0\.9\.9[a-z]?$/i,''):source
+ const title=clean.trim().replace(/^(?:(?:\[XL\]\s*|Xela Luminis\s+[-–—]\s+))+/i,'').replace(/(?:\s+\[XL\])+$/i,'').trim()
+ return '[XL] '+(title||'Converted eyes')
+}
+function textureName(title){
+ return title.trim().replace(/( · Textures)+$/i,'')+' · Textures'
+}
+function eyeFilename(title){
+ const safe=title.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').replace(/[. ]+$/,'')
+ return Array.from(safe).slice(0,100).join('')+'.pmp'
+}
+function download(entries,file){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(Studio.zip(entries));a.download=file;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const say=(id,text,bad=false)=>{el(id).textContent=text;el(id).classList.toggle('error',bad)}
+const path=()=>el('path').value.trim().replaceAll('\\','/').toLowerCase()
+const valid=()=>/^chara\/human\/(c\d{4})\/obj\/face\/(f\d{4})\/material\/(?:v\d{4}\/)?mt_\1\2_iri_[a-z]\.mtrl$/.test(path())
+let source=null,bundle=null,serial=0,choices=[],slots=[],busy=false
+const loose=()=>E('origin').selectedIndex===1, plain=()=>E('kind').selectedIndex===1
+const preset=()=>E('preset').selectedIndex
+function color(){
+ const base=preset()===1?[.055,.36,.285]:preset()===2?el('hex').value.slice(1).match(/../g)?.map(v=>parseInt(v,16)/255):source?.rgb
+ return base?.map(v=>v*Number(E('gain').value)/100)
+}
+function picker(input,host,title){
+ input.hidden=true
+ const row=document.createElement('div'),button=document.createElement('button'),name=document.createElement('span')
+ row.className='pickFile';button.type='button';button.textContent='Choose File'
+ button.setAttribute('aria-label','Choose file for '+title)
+ button.onclick=()=>input.click()
+ input.showName=f=>name.textContent=f?.name||'No file chosen'
+ input.showName()
+ input.addEventListener('change',()=>input.showName(input.files[0]))
+ row.append(button,name)
+ if(host)host.append(row)
+ else input.after(row)
+}
+for(const id of ['shader98','input98','material','template'])picker(E(id),null,E(id).getAttribute('aria-label'))
+let matching=[],templateCredit='',setupMode=false
+function clearTemplate(){
+ matching=[];templateCredit='';E('template').value='';E('template').showName()
+ E('setupList').hidden=true;E('setupMsg').textContent=''
+}
+function clearSetup(){
+ if(bundle?.originalMaps)bundle.maps=bundle.originalMaps
+ for(const s of slots)if(s.assigned!==undefined){
+  if(s.path.value===s.assigned)s.path.value=s.previousPath
+  delete s.assigned
+ }
+ E('applyPaths').hidden=!loose()||slots.length!==3||slots.some(s=>s.role===undefined)
+ say('report','')
+ source=null;templateCredit='';el('confirm').checked=false
+ E('target').hidden=el('audit').hidden=true;el('path').value=''
+ E('gain').value=100;E('preset').selectedIndex=0;defaultNight=0
+}
+const roles=[/_(base|d)\.tex$/i,/_(norm|normal|n)\.tex$/i,/_(mask|m|s)\.tex$/i]
+function assignPath(slot,value){
+ slot.previousPath=slot.path.value
+ slot.assigned=value
+ slot.path.value=value
+}
+function pathsByRole(paths){
+ const sorted=roles.map(re=>paths.filter(p=>re.test(p)))
+ check(paths.length===3&&sorted.every(matches=>matches.length===1),'Choose a setup with one base, normal and mask texture, or use Advanced for custom paths.')
+ return sorted.map(matches=>matches[0])
+}
+async function applySetup(){
+ const token=++serial;clearSetup();update()
+ const select=E('setupChoice')
+ if(select.value===''){E('setupMsg').textContent='Choose the face or style to use.';return}
+ try{
+  const choice=matching[Number(select.value)],data=await choice.load()
+  if(token!==serial)return
+  const parsed=parse(data.bytes),refs=pathsByRole(parsed.refs.map(x=>x.toLowerCase()))
+  if(loose()){
+   check(slots.length===3,'Switch sources and reselect Individual textures to reset custom slots.')
+   const ordered=slots.every(s=>s.role!==undefined)?[...slots].sort((a,b)=>a.role-b.role):pathsByRole(slots.map(s=>s.path.value)).map(name=>slots.find(s=>s.path.value===name))
+   ordered.forEach((s,i)=>{assignPath(s,refs[i]);s.role=i})
+   E('applyPaths').hidden=true
+  }else{
+   const old=pathsByRole(bundle.maps.map(([name])=>name))
+   bundle.maps=refs.map((name,i)=>[name,bundle.maps.find(([k])=>k===old[i])[1]])
+  }
+  el('confirm').checked=false
+  attach(parsed,data.path,true)
+  defaultNight=choice.night??0
+  templateCredit=choice.credit
+  E('setupMsg').textContent='Face setup ready · '+templateCredit
+  say('report',loose()?'Add your Base, Normal and Mask textures.':'Your three textures are linked to this face.')
+ }catch(e){E('setupMsg').textContent=e.message}
+ update()
+}
+E('setupChoice').onchange=applySetup
+function resetFaces(){
+ setFaces([],()=>{el('confirm').checked=false;update()},loose()||setupMode)
+}
+async function filterFaces(list,setup){
+ const select=setup?E('setupChoice'):el('face')
+ const holder=setup?E('setupList'):el('variants')
+ const hasFaces=list.some(row=>row.path)
+ let previous=[]
+ async function change(code){
+  const prior=select.value!==''?previous[Number(select.value)]?.variant:null
+  const rows=hasFaces?list.filter(row=>Texture.faceId(row.path)===code):list
+  previous=rows
+  if(setup)matching=rows
+  else choices=rows
+  holder.hidden=rows.length<=1
+  const names=rows.map(row=>row.night!==undefined?'All night presets':row.variant||row.label)
+  const options=names.map((name,i)=>{
+   const label=names.indexOf(name)===names.lastIndexOf(name)?name:name+' · '+(i+1)
+   return new Option(label,String(i))
+  })
+  select.replaceChildren(new Option('Choose a style…',''),...options)
+  let index=prior?rows.findIndex(r=>r.variant===prior):-1
+  if(index<0&&rows.length===1)index=0
+  if(index<0)index=rows.findIndex(r=>r.preferred)
+  select.value=index<0?'':String(index)
+  if(setup)return applySetup()
+  return el('face').onchange()
+ }
+ const code=setFaces(hasFaces?list.map(row=>Texture.faceId(row.path)):[],hasFaces?change:null,true)
+ return change(code)
+}
+E('template').onchange=async()=>{
+ const token=++serial,file=E('template').files[0]
+ clearSetup();resetFaces();matching=[];E('setupList').hidden=true
+ E('material').value='';E('material').showName();update()
+ try{
+  check(file&&file.size<=256*1024**2,'Choose an eye mod up to 256 MiB.')
+  E('setupMsg').textContent='Looking for a face setup…'
+  const rows=await Texture.inspect(new Uint8Array(await file.arrayBuffer()),'auto',file.name)
+  check(rows.faces.length,'This pack only contains textures. Try a working [XL] eye pack for your face or open Advanced.')
+  const list=await eyeChoices(rows)
+  if(token!==serial)return
+  const templates=list.map(x=>({...x,credit:rows.credit||file.name}))
+  await filterFaces(templates,true)
+ }catch(e){if(token===serial)E('setupMsg').textContent=e.message}
+}
+function problem(){
+ if(busy)return 'Reading files…'
+ const failed=slots.find(s=>s.error)
+ if(failed)return failed.title+' failed to load. Replace it or click Clear to remove it.'
+ if(!bundle?.maps.length)return 'Import eye textures to continue.'
+ if(!bundle.meta.Name.trim()||!bundle.meta.Author.trim())return loose()?'Enter the mod name and creator.':'The source pack needs a mod name and author in its metadata.'
+ const paths=bundle.maps.map(([k])=>k)
+ if(!plain()&&!source)return 'Choose a face setup in Step 01 or select Textures only.'
+ if(paths.some(k=>!Texture.safe(k)))return 'Enter a full chara/… .tex path for each file.'
+ if(new Set(paths).size!==paths.length)return 'Each texture needs its own path.'
+ for(const slot of slots){
+  if(!slot.bytes||slot.role===undefined)continue
+  const role=roles.findIndex(re=>re.test(slot.path.value.trim()))
+  if(role!==-1&&role!==slot.role)return 'Check the '+slot.title+' path. It points to a '+['Base','Normal','Mask'][role]+' texture.'
+ }
+ if(plain())return ''
+
+ if(!valid())return 'Check the face codes in the material path.'
+ const missing=source.refs.filter(k=>!paths.includes(k.toLowerCase()))
+ if(missing.length)return 'Missing texture for '+missing.join(', ')
+ if(paths.some(k=>!source.refs.some(r=>r.toLowerCase()===k)))return 'Remove textures outside the selected material.'
+ if(preset()===2&&!/^#[0-9a-f]{6}$/i.test(el('hex').value))return 'Enter # and six hex digits.'
+ if(color()?.some(n=>!Number.isFinite(Math.fround(n))))return 'Reduce the emission intensity.'
+ return ''
+}
+function update(){
+ if(loose()&&bundle){
+  bundle.meta.Name=E('title').value.trim();bundle.meta.Author=E('author').value.trim()
+  bundle.maps=slots.filter(s=>s.bytes).map(s=>[s.path.value.trim().toLowerCase(),s.bytes])
+ }
+ const raw=plain(),error=problem()
+ E('manual').hidden=raw||!setupMode
+ el('audit').hidden=raw||!source
+ E('target').hidden=raw||!source||el('path').readOnly
+ E('tune').disabled=raw;E('included').hidden=raw
+ E('gain').disabled=E('preset').disabled=!source?.rgb
+ E('preset').options[1].disabled=source?.fields.get(0x2c2a34dd)?.len!==12
+ E('amount').textContent=E('gain').value+'%'
+ el('colors').hidden=preset()!==2
+ say('tint',raw?'Textures only skips all material edits.':!source?'Load a compatible material to edit emission.':!source.rgb?'Material has no editable RGB field.':preset()===1?'Mint emission with neutral diffuse.':preset()===2?'Replaces emission RGB. The artwork affects the final hue.':'Uses the original RGB. At 100% the source tint is unchanged.')
+ const name=bundle?.meta.Name
+ E('name').textContent=name?(raw?textureName(name):convertedName(name))+'  ·  '+bundle.maps.length+' maps':raw?'Texture pack':'[XL] Original mod name'
+ E('hint').textContent=raw?'Exports the selected textures without a shader or material.':'Enable this pack with Core v0.9.8. Disable the original eye mod. Keep your conversion private.'
+ el('export').textContent=raw?'Download textures ↓':'Download converted eyes ↓'
+ el('export').disabled=!!error||!el('confirm').checked
+ say('out',error)
+ // Preview can use the Base slot immediately. Exports always require real paths.
+ const preview=loose()?slots.filter(s=>s.bytes).map(s=>[s.role===0?'preview_base.tex':s.path.value,s.bytes]):raw&&bundle?.originalMaps?bundle.originalMaps:bundle?.maps
+ drawPreview(preview,raw?null:color(),raw?3:defaultNight)
+}
+function reset(){
+ E('patternRow').hidden=true;defaultNight=0;clearTemplate();setupMode=false;E('material').showName()
+ source=null;bundle=null;busy=false;slots=[];E('slots').replaceChildren()
+ el('audit').hidden=E('target').hidden=true;el('path').value='';el('confirm').checked=false
+ E('preset').selectedIndex=0;E('gain').value=100;E('material').value=''
+ say('report','');update()
+}
+function attach(parsed,target,lock){
+ source=parsed;el('path').value=target;el('path').readOnly=lock
+ E('target').hidden=el('audit').hidden=false
+ el('facts').textContent=[...(lock?[target]:[]),'iris.shpk',...source.refs,'','Material keys',...source.keys,'Source RGB',source.rgb?.join(' / ')||'Unavailable'].join('\n')
+}
+function slot(title,target='',role){
+ const label=document.createElement('div'),file=document.createElement('input'),field=document.createElement('input')
+ const item={path:field,bytes:null,role,box:null,title,error:''};slots.push(item)
+ label.textContent=title;file.type='file';file.accept='.tex,.dds,.png';field.className='path';field.placeholder='chara/… .tex';field.value=target
+ field.setAttribute('aria-label',title+' game path')
+ const box=document.createElement('div');item.box=box
+ label.append(file);picker(file,label,title)
+ const clear=document.createElement('button')
+ clear.type='button';clear.textContent='Clear';clear.hidden=true
+ clear.setAttribute('aria-label','Clear '+title)
+ clear.onclick=()=>{item.error='';file.value='';file.showName();item.job=(item.job||0)+1;item.busy=false;item.bytes=null
+  clear.hidden=true;busy=slots.some(s=>s.busy);el('confirm').checked=false;say('report','');update()}
+ box.append(label,field,clear);E('slots').append(box)
+ field.oninput=()=>{el('confirm').checked=false;update()}
+ file.onchange=async()=>{
+  const job=item.job=(item.job||0)+1
+  item.error='';clear.hidden=!file.files[0];item.bytes=null;item.busy=true;el('confirm').checked=false;busy=true;update()
+  try{
+   const f=file.files[0],decoded=f?await Texture.decode(f):null
+   if(!slots.includes(item)||job!==item.job)return
+   check(slots.reduce((n,s)=>n+(s.bytes?.length||0),0)+(decoded?.bytes.length||0)<=192*1024**2,'Texture set exceeds 192 MiB.')
+   item.bytes=decoded?.bytes;say('report',decoded?title+' loaded · '+decoded.w+' px':'')
+  }catch(e){if(slots.includes(item)&&item.job===job){item.error=e.message||'Unsupported texture';say('report',title+' · '+item.error,true)}}
+  finally{if(slots.includes(item)&&item.job===job){item.busy=false;busy=slots.some(s=>s.busy);update()}}
+ }
+}
+function fresh(){
+ ++serial;choices=[];reset();resetFaces();el('input').value='';el('input').showName();el('variants').hidden=true
+ E('archive').hidden=loose();E('loose').hidden=E('manual').hidden=E('applyPaths').hidden=!loose()
+ if(loose()){
+  bundle={meta:{},variant:'Individual textures',maps:[]}
+  setupMode=true
+  for(const [i,title] of ['Base','Normal','Mask'].entries())slot(title,'',i)
+  say('report','Choose your face setup or add textures first.')
+ }else say('report','Choose a mod to detect its face and variants.')
+ update()
+}
+E('origin').onchange=fresh
+E('applyPaths').onclick=()=>{
+ const selected=showPaths()
+ slots.forEach(s=>{const i=s.role;s.path.value='chara/common/texture/eye/eye'+selected[4+i]+'_'+['base','norm','mask'][i]+'.tex'})
+ el('confirm').checked=false;update()
+}
+E('material').onchange=async()=>{
+ clearTemplate();clearSetup();resetFaces()
+ const token=++serial,file=E('material').files[0]
+ source=null;el('confirm').checked=false;E('target').hidden=el('audit').hidden=true
+ E('preset').selectedIndex=0;E('gain').value=100
+ update()
+ if(!file){say('report','Material removed.');return}
+ try{
+  check(file.size<=65535,'Choose a raw iris .mtrl file.')
+  const data=new Uint8Array(await file.arrayBuffer())
+  if(token!==serial)return
+  el('confirm').checked=false
+  const parsed=parse(data),refs=[...new Set(parsed.refs.map(s=>s.toLowerCase()))]
+  check(refs.length<=12,'Too many texture paths.')
+  if(loose()){
+   check(!slots.some(s=>s.busy),'Wait for the textures to finish loading and select the material again.')
+   const index=ref=>roles.findIndex(re=>re.test(ref))
+   const standard=refs.length===3&&roles.every(re=>refs.filter(ref=>re.test(ref)).length===1)
+   if(standard&&slots.length===3&&slots.every(s=>s.role!==undefined)){
+    for(const s of slots)assignPath(s,refs.find(ref=>index(ref)===s.role))
+   }else{
+    // Keep existing files only when each can be mapped unambiguously.
+    const retained=new Map()
+    for(const s of slots.filter(s=>s.bytes)){
+     const matches=refs.filter(ref=>s.path.value===ref||s.role!==undefined&&index(ref)===s.role)
+     check(matches.length===1&&!retained.has(matches[0]),'Clear unmatched texture files before switching to this material.')
+     retained.set(matches[0],s)
+    }
+    slots=[];E('slots').replaceChildren()
+    for(const ref of refs){
+     const s=retained.get(ref)
+     if(s){assignPath(s,ref);slots.push(s);E('slots').append(s.box)}
+     else {slot(ref.split('/').pop(),'',standard?index(ref):undefined);assignPath(slots.at(-1),ref)}
+    }
+   }
+   E('applyPaths').hidden=true
+  }
+  const m=/^mt_(c\d{4})(f\d{4})_iri_[a-z]\.mtrl$/.exec(file.name.toLowerCase())
+  if(m)setFaces([m[1]+m[2]],null,true)
+  attach(parsed,m?'chara/human/'+m[1]+'/obj/face/'+m[2]+'/material/'+m[0]:'',false)
+  say('report','Check the material path and the texture assignments.')
+ }catch(e){say('report',e.message,true)}
+ update()
+}
+let activePattern=null
+E('pattern').onchange=()=>loadFace(true)
+el('face').onchange=()=>loadFace(false)
+async function loadFace(keepPattern){
+ const prior=activePattern
+ const token=++serial;reset();E('manual').hidden=true
+ const choice=choices[Number(el('face').value)]
+ if(!choice||el('face').value===''){say('report','Choose an eye style for this face.');return}
+ busy=true;update()
+ try{
+  const data=await choice.load()
+  if(token!==serial)return
+  if(choice.bundle){
+   const parsed=parse(data.bytes),group=choice.patterns(parsed.refs)
+   let pick
+   if(group){
+    const menu=E('pattern')
+    const index=prior?.id===group.id?(menu.value===''?-1:Number(menu.value)):group.preferred
+    menu.replaceChildren(new Option('Choose a pattern…',''),...group.options.map((o,i)=>new Option(o.Name||'Option '+(i+1),String(i))))
+    E('patternRow').hidden=false;E('patternLabel').textContent=group.name
+    activePattern=group
+    menu.value=Number.isInteger(index)&&group.options[index]?String(index):''
+    if(!menu.value){say('report','Select a texture pattern.');return}
+    pick={id:group.id,index:Number(menu.value)}
+   }
+   const pack=await choice.bundle(parsed.refs,pick)
+   if(pick)pack.variant+=' · '+group.options[pick.index].Name
+   if(token!==serial)return
+   if(choice.night!==undefined){
+    defaultNight=choice.night
+    pack.variant='All night presets'
+   }
+   bundle=pack;attach(parsed,data.path,true)
+  }else{bundle=data;bundle.originalMaps=data.maps;setupMode=true;resetFaces();E('manual').hidden=false}
+  say('report','Ready · '+bundle.meta.Name+' · '+bundle.maps.length+' textures · '+bundle.meta.Author)
+ }catch(e){if(token===serial)say('report',e.message,true)}
+ finally{if(token===serial){busy=false;update()}}
+}
+const nightNames=['A - Reference','B - Soft','C - Strong','D - Fixed']
+let defaultNight=0
+// A four-preset XL group is one artwork choice. Never merge different texture
+// mappings or materials with differences beyond the night control constants.
+async function eyeChoices(rows){
+ if(!rows.faces.length)return rows.sets
+ const groups=new Map()
+ for(const face of rows.faces){
+  const key=JSON.stringify([face.group,face.path])
+  if(!groups.has(key))groups.set(key,[])
+  groups.get(key).push(face)
+ }
+ const result=[]
+ for(const group of groups.values()){
+  const ordered=nightNames.map(name=>group.find(f=>f.variant===name))
+  if(group.length===4&&ordered.every(f=>f?.single&&f.materialOnly)){
+   try{
+    let baseline
+    for(const f of ordered){
+     const bytes=(await f.load()).bytes.slice(),parsed=parse(bytes)
+     for(const id of ids){
+      const start=parsed.fields.get(id).pos
+      bytes.fill(0,start,start+4)
+     }
+     if(baseline)check(bytes.length===baseline.length&&bytes.every((v,i)=>v===baseline[i]))
+     baseline=bytes
+    }
+    const index=Math.max(0,ordered.findIndex(f=>f.preferred))
+    result.push({...ordered[index],night:index,label:Texture.faceId(ordered[index].path)})
+    continue
+   }catch{ /* Keep distinct choices when artwork equivalence is uncertain. */ }
+  }
+  result.push(...group)
+ }
+ return result
+}
+async function readPack(file){
+ activePattern=null
+ const token=++serial;reset();resetFaces();choices=[];el('variants').hidden=E('manual').hidden=true
+ busy=true;update()
+ try{
+  check(file&&/\.(pmp|ttmp2?)$/i.test(file.name)&&file.size<=256*1024**2,'Choose a PMP, TTMP or TTMP2 up to 256 MiB.')
+  const rows=await Texture.inspect(new Uint8Array(await file.arrayBuffer()),"auto",file.name)
+  if(token!==serial)return
+  const list=await eyeChoices(rows)
+  if(token!==serial)return
+  await filterFaces(list,false)
+ }catch(e){if(token===serial)say('report',e.message,true)}
+ finally{if(token===serial){busy=false;update()}}
+}
+el('input').onchange=()=>readPack(el('input').files[0])
+E('drop').ondragover=e=>{e.preventDefault();E('drop').classList.add('over')}
+E('drop').ondragleave=()=>E('drop').classList.remove('over')
+E('drop').ondrop=e=>{e.preventDefault();E('drop').ondragleave();el('input').value='';el('input').showName(e.dataTransfer.files[0]);readPack(e.dataTransfer.files[0])}
+for(const k of ['path98','title','author','kind'])E(k).oninput=()=>{el('confirm').checked=false;update()}
+for(const k of ['preset','confirm98'])E(k).onchange=update
+E('gain').oninput=update
+for(const k of ['rad','soft'])E(k).oninput=()=>{fitStatus('');update()}
+E('light').onclick=()=>{daylight=!daylight;update()}
+el('color').oninput=()=>{el('hex').value=el('color').value.toUpperCase();update()}
+el('hex').oninput=()=>{if(/^#[a-f0-9]{6}$/i.test(el('hex').value))el('color').value=el('hex').value;update()}
+el('export').onclick=()=>{
+ update();if(el('export').disabled)return
+ const tag=path().split('/').pop().slice(0,-5)
+ const {meta:original,variant}=bundle
+ const maps=plain()&&bundle.originalMaps?bundle.originalMaps:bundle.maps
+ const label=original.Name+' · '+variant
+ const mapping={},entries=[]
+ maps.forEach(([target,bytes],i)=>{
+  const dest='textures/eye'+i+'.tex'
+  mapping[target]=dest;entries.push([dest,bytes])
+ })
+ const info={FileVersion:3,Name:convertedName(original.Name),Author:original.Author,
+  Website:typeof original.Website==='string'?original.Website:'',Version:'1.0.0',ModTags:[],
+  Description:'Private Eye Studio conversion of '+label+' ('+(original.Version||'unknown version')+'). Material '+tag+'. Requires Luminis Core 0.9.8. Disable the original and other overlays. Follow the original permissions.\n\nOriginal description\n'+(original.Description||'')}
+ if(templateCredit)info.Description+='\n\nFace setup from '+templateCredit
+ if(plain()){
+  info.Name=textureName(original.Name)
+  info.Description='Textures only · '+label+'\n'+(original.Description||'')
+  entries.push(json('meta',info),json('default_mod',payload('',mapping)))
+  download(entries,eyeFilename(info.Name));say('out','Textures exported.');return
+ }
+ entries.push(json('meta',info),json('default_mod',payload('',mapping)))
+ const Options=nightNames.map((label,i)=>{
+  const bytes=source.bytes.slice(),d=new DataView(bytes.buffer)
+  ids.forEach((id,j)=>d.setFloat32(source.fields.get(id).pos,[0,[3076,3075,3077,3072][i]/4096,.025][j],true))
+  if(preset()===1)for(let j=0;j<3;j++)d.setFloat32(source.fields.get(0x2c2a34dd).pos+4*j,1,true)
+  if(preset()||Number(E('gain').value)!==100)color()?.forEach((v,j)=>d.setFloat32(source.fields.get(tint).pos+4*j,v,true))
+  const name='materials/'+label[0]+'.mtrl';entries.push([name,bytes])
+  return payload(label,{[path()]:name})
+ })
+ entries.push(json('group_001_night',{Name:'Night strength',Type:'Single',Version:0,Priority:0,DefaultSettings:defaultNight,Description:'D disables extra boost.',Options}))
+ download(entries,eyeFilename(info.Name));say('out','Converted eyes exported. Enable with Core and disable the original and old overlays.')
+}
+E('copyCore').onclick=async()=>{
+ const field=E('corePath'),note=E('copyNote')
+ try{
+  await navigator.clipboard.writeText(field.value)
+  note.textContent='Copied!'
+ }catch{
+  field.focus();field.select()
+  note.textContent='Path selected. Press Ctrl+C to copy.'
+ }
+}
+let ticket=0,core
+el('shader').onchange=async()=>{
+ const t=++ticket;core=null;el('build').disabled=true
+ try{
+  const file=el('shader').files[0];check(file?.size===5780003,'Select a supported clean DX11 iris.shpk.')
+  say('status','Verifying source and building Core…')
+  const result=await Studio.core(new Uint8Array(await file.arrayBuffer()))
+  if(t!==ticket)return
+  core=result;el('build').disabled=false;say('status','Verified · Core v0.9.8 is ready to download.')
+ }catch(e){if(t===ticket)say('status',e.message,true)}
+}
+el('build').onclick=()=>{
+ if(core)download([meta('Core','Shared iris shader. Use a converted eye mod. Disable other iris shaders.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v0.9.8.pmp')
+}
+fresh()
+})()
+</script></html>
