@@ -1,0 +1,21 @@
+const T=require('../builder/texture.js'),assert=require('node:assert/strict')
+const a=new Uint8Array(256*256*4).fill(255)
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+ if(Math.hypot(x-128,y-128)<70)a.set(Math.abs(x-128)+Math.abs(y-128)<19?[0,0,0]:x<128?[0,0,220]:[90,90,90],4*(256*y+x))
+}
+const blank=T.encode(128,128,new Uint8Array(128*128*4).fill(255))
+const maps=[['a_base.tex',T.encode(256,256,a)],['a_mask.tex',blank]]
+const plan=T.adaptive(maps)
+assert.equal(plan.red(64,64),0)
+assert.equal(plan.red(5,5),0)
+assert(plan.red(42,64)>plan.red(88,64))
+assert(plan.red(88,64)>T.adaptive(maps,12,65).red(88,64))
+const out=plan.apply()
+assert.equal(out[0][1],maps[0][1])
+assert.notEqual(out[1][1],blank)
+assert.deepEqual(T.adaptive(out).apply()[1][1],out[1][1])
+assert(blank.subarray(80).every(v=>v===255))
+assert.throws(()=>T.adaptive(maps.slice(0,1)),/Multi/)
+assert.throws(()=>T.adaptive([...maps,maps[0]]),/Base/)
+assert.throws(()=>T.adaptive([['a_base.tex',blank],maps[1]]),/iris edge/)
+console.log('Adaptive Mask export checks passed')

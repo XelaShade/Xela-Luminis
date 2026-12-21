@@ -1,22 +1,26 @@
 # Xela Luminis
 
-## ✦ Eye Studio 1.0
+## ✦ Eye Studio 1.1
 
 Give your Final Fantasy XIV eyes a glow that responds to in-game lighting. Eye Studio converts compatible eye mods into Penumbra packs. Choose a color and intensity, compare daylight and nighttime previews, then export a new PMP.
 
-[**Launch Eye Studio 1.0 →**](https://xelashade.github.io/Xela-Luminis/)
+[**Launch Eye Studio 1.1 →**](https://xelashade.github.io/Xela-Luminis/)
 
 <p align="center">
   <img src="assets/windea.png" width="240" alt="Windea emerald iris">
 </p>
 
-<p align="center">
-  <a href="https://xelashade.github.io/Xela-Luminis/">
-    <img src="assets/eye-studio-1.0.webp" width="900" alt="Open Eye Studio 1.0 — eye import, glow controls and preview">
-  </a>
-</p>
-
 Eye Studio is free and open source. It processes your files locally in your browser. You don’t need an account or Python to convert an eye mod.
+
+## What’s new in 1.1
+
+- **Adaptive Mask** uses the eye artwork to keep dark pupils and fine iris lines visible. Adjust **Dark protection** and **Mask softness**, then check **Preview mask**. Black areas block emission.
+- **Emission shapes** include Original, Donut for a darker center and Full for glow through the pupil.
+- **Night boost** increases glow in dim scenes for Reference, Soft and Strong. Fixed skips the boost. Start with Soft and compare the presets in the same scene.
+
+**Upgrading from 1.0?** Build Core 1.1 once, disable the older Core and restart FFXIV. Reopen the original eye pack to change masks or intensity. Repeated conversions can compound those adjustments.
+
+[Download the standalone HTML](https://github.com/XelaShade/Xela-Luminis/releases/download/v1.1.0/Eye-Studio-1.1.html) · [User guide](EYE-STUDIO.md) · [Release notes](RELEASE.md)
 
 ## Getting started
 
@@ -24,7 +28,7 @@ You’ll need Penumbra and a compatible eye mod. Start in a test collection and 
 
 ### 1. Set up Luminis Core
 
-If you already have **Core 0.9.8** enabled, skip to **Convert your eyes**.
+If you already have **Core 1.1** enabled, skip to **Convert your eyes**.
 
 1. In FFXIV TexTools, choose **Tools → File Operations → Export File**. Export the original game shader from `shader/sm5/shpk/iris.shpk`.
 2. Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/) and expand **Luminis Core**. Select the clean `iris.shpk` file. Once it passes verification, download the Core PMP.
@@ -36,7 +40,7 @@ If verification fails, check that you exported the original shader. A game updat
 ### 2. Convert your eyes
 
 1. Import your original eye PMP. For supported packs, Eye Studio detects race, gender, clan and face. Confirm the selections and choose your preferred style.
-2. Choose a color preset and adjust emission intensity. Compare **Day** and **Night** to preview the glow. These controls change the preview only. In game, brightness depends on the surrounding light.
+2. Choose an emission shape and optionally enable Night boost. Choose a color preset and adjust emission intensity. Compare **Day** and **Night** to preview the glow. These controls change the preview only. In game, brightness depends on the surrounding light.
 3. Check the target paths, confirm you have permission to use the files and download your converted PMP.
 4. Import the converted pack into the same Penumbra collection. Enable it at **priority 4**. Check that it also wins any conflicting face material paths.
 5. Disable the original eye pack and old glow overlays. Keep any required face dependencies enabled.
@@ -73,7 +77,7 @@ When [reporting an issue](https://github.com/XelaShade/Xela-Luminis/issues), inc
 | Tool | What it does |
 | --- | --- |
 | [Open Shader Inspector v0.9.4a](https://xelashade.github.io/Xela-Luminis/research/luminis-inspector/Xela-Luminis-Inspector-v0.9.4a.html) | Inspect shader keys, texture bindings and emission values in local `.shpk` and `.mtrl` files. |
-| [Open Eye Studio v1.0](https://xelashade.github.io/Xela-Luminis/) | Convert compatible eye mods into Xela Luminis packs with adaptive glow, customizable emission, live previews and four lighting presets. |
+| [Open Eye Studio v1.1](https://xelashade.github.io/Xela-Luminis/) | Convert compatible eye mods into Xela Luminis packs with adaptive glow, customizable emission, live previews and four lighting presets. |
 | [Open Material Builder](https://xelashade.github.io/Xela-Luminis/builder/material.html) | Adjust emission on a compatible iris material. |
 | [Iris Controls v0.9.5](research/iris-controls/README.md) | Use Python to build a five-option test pack for ring and secondary emission. |
 
@@ -91,7 +95,9 @@ The builder changes only the emission constant. Color depends on the existing ar
 
 ## Development
 
-From the repository root on Linux, run `python3 tests/check.py` with Python 3.10+, Node.js 18+ and a C++17-capable g++. No game files or package installation are needed. The tests exercise export logic with a minimal DOM harness and synthetic material data, then run the lighting calculation on the CPU. Browser rendering and in-game behavior require separate testing.
+Run `python3 build.py` from the repository root to regenerate the standalone `index.html` and source ZIP. Use Node.js 24 for the Eye Studio tests in the [user guide](EYE-STUDIO.md#regression-tests).
+
+For the separate research checks on Linux, run `python3 tests/check.py` with Python 3.10+, Node.js 18+ and a C++17-capable g++. No game files or package installation are needed. The tests exercise export logic with a minimal DOM harness and synthetic material data, then run the lighting calculation on the CPU. Browser rendering and in-game behavior require separate testing.
 
 ### Browser and in-game testing
 

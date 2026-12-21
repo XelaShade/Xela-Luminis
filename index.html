@@ -23,8 +23,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kxwXno2m5G6cg3oc7ba3PdpDAl/J9QXCQJLVLzbfphI=' 'sha256-pRRYIQzyp3dcyUQAtm4eoqUYBAAPYuGM+taYaAfS/RA=' 'sha256-BNJHRiwoqIUK0vO3IrI6bp5J4bkazUClhpw1o/hgZw4=' 'sha256-rxqc+kNs5uloe5+3AEMO6sQLqUaZ7KwRxF5h/eHoZlk=' 'sha256-11q4NU3SD+F2VGL10YYK9NAbvk92aNV0XhEmhl0Ok0M=' 'sha256-64uo28U0BkVw43R804UlyzLpaFkvxnHlH7vQfgdGj3U='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
-<title>Eye Studio 1.0 · Xela Luminis</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AogHhDTWlthGldJ4FZxRCfzfvmsM9TFqG8uXa+ZYQmQ=' 'sha256-hbN9n3qFCPIEIvqcB0TM+U7zSmu6kxT2RVJBGtX1uhA=' 'sha256-BNJHRiwoqIUK0vO3IrI6bp5J4bkazUClhpw1o/hgZw4=' 'sha256-rxqc+kNs5uloe5+3AEMO6sQLqUaZ7KwRxF5h/eHoZlk=' 'sha256-a0OqfliwyqtBo2Q+kN2cVJwFnAhILV0wJz6VRVQpbCM=' 'sha256-vk7ZdX29M+bMo6cA2LaQtpCypqxohX7RuKzckMXVx9g='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>Eye Studio 1.1 · Xela Luminis</title>
 <meta name="description" content="Convert compatible FFXIV eye mods for Penumbra, customize adaptive glow and preview your eyes locally in your browser.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 30%,#14262a,transparent 55%),#090e13;color:#eef3f3;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
@@ -80,10 +80,10 @@ article{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"impor
  article{grid-template-columns:minmax(0,1fr);grid-template-areas:"imports" "preview" "editing"}
 }
 </style>
-<header><strong>✧ XELA LUMINIS</strong><span class="tag">1.0</span></header>
+<header><strong>✧ XELA LUMINIS</strong><span class="tag">1.1</span></header>
 <main id="convert"><h1>Eye Studio</h1><p>Build an eye mod for Penumbra. Your files stay on this device.</p>
 <section class="core98"><details><summary>Luminis Core　<span class="tag">INSTALL ONCE</span></summary>
-<p>Already using Core v0.9.8? Skip to Import eyes. You can reuse Core for every converted eye pack.</p>
+<p>Build Core 1.1 for stronger Night boost. Disable the old Core, enable this one and restart the game. Existing boosted packs also use the stronger curve. Start with Soft.</p>
 <h2>Get iris.shpk from TexTools</h2>
 <ol id="coreSteps">
 <li>Open <b>FFXIV TexTools</b> and choose <b>Tools → File Operations → Export File</b>.</li>
@@ -135,19 +135,31 @@ article{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"impor
 <section class="preview"><div class="row"><h2>Eye preview</h2><div class="row tools"><button id="align" disabled title="Fit the preview glow to the iris">◎ Align</button><button id="resetFit" disabled>Reset</button></div></div>
 <div id="frame"><canvas width="720" height="360" id="eye"></canvas><small id="art"></small><button id="light">View in daylight</button></div>
 <p class="thin" id="fitStatus" role="status" hidden></p><p class="thin" id="caption"></p>
-<details><summary>Advanced · glow area preview</summary>
+<details id="manualGlow"><summary>Advanced · glow area preview</summary>
 <label>Iris radius <output id="rval"></output><input id="rad" type="range" min="25" max="140" value="100"></label>
 <label>Horizontal offset <output id="xval"></output><input id="xFit" type="range" min="-100" max="100" value="0"></label>
 <label>Vertical offset <output id="yval"></output><input id="yFit" type="range" min="-100" max="100" value="0"></label>
 <label>Edge softness <output id="sval"></output><input id="soft" type="range" min="1" max="35" value="10"></label>
-<p class="thin">These sliders only adjust the preview. Core uses the original material’s glow area in game.</p></details>
+<p class="thin">These sliders only adjust the preview. The exported shape uses the game’s iris coordinates.</p></details>
 </section>
 <div class="editing"><section><h2><span class="step">02</span> Customize glow</h2>
 <fieldset id="tune">
 <label>Color preset<select id="preset"><option>Original emission</option><option>Roselia Mint</option><option>Custom tint</option></select></label>
 <div class="row" id="colors98" hidden><input type="color" id="color98" aria-label="Tint" value="#3DDCC1"><input id="hex98" class="hex" aria-label="Hex color" value="#3DDCC1" maxlength="7"></div>
+<label>Emission shape<select id="emissionShape">
+<option>Original</option><option>Donut</option><option>Full</option><option>Adaptive Mask</option>
+</select></label>
+<p class="thin" id="shapeNote" aria-live="polite"></p>
+<div id="adaptiveControls" hidden>
+<label>Dark protection <output id="protectVal"></output><input type="range" min="0" max="50" value="12" id="protect"></label>
+<label>Mask softness <output id="fadeVal"></output><input type="range" min="1" max="80" value="35" id="fade"></label>
+<label><input type="checkbox" id="showMask"> Preview mask</label>
+<p class="thin">Black blocks glow. Brighter areas allow more. Check the iris edge before exporting. Start from the original pack to retune.</p>
+</div>
 <label>Emission intensity <output id="amount"></output><input type="range" min="0" max="200" value="100" id="gain"></label>
 <p class="thin" id="tint98"></p>
+<label><input type="checkbox" id="boost" aria-describedby="boostHelp"> Night boost <span class="tag">OPTIONAL</span></label>
+<p class="thin" id="boostHelp"></p>
 <p class="thin" id="included">Every XL pack includes Reference, Soft, Strong and Fixed. Choose your night strength in Penumbra.</p></fieldset>
 </section>
 <section><h2><span class="step">03</span> Export</h2>
@@ -469,7 +481,56 @@ async function inspect(bytes,materialsOnly=false,filename=""){
  rows.faces.sort((a,b)=>Number(b.variant==='Off')-Number(a.variant==='Off'))
  return rows
 }
-return {safe,encode,tex,decode,inspect,faceId,materialPaths}
+const fits=new WeakMap()
+function adaptive(maps,dark=12,soft=35){
+ function read(re,label){
+  const rows=maps.filter(([name])=>re.test(name))
+  ok(rows.length===1,'Adaptive Mask needs exactly one '+label+' texture.')
+  try{return tex(rows[0][1])}catch{throw Error('Adaptive Mask needs an uncompressed BGRA8 '+label+' map. Try Original or import loose PNGs.')}
+ }
+ const base=read(/_(base|d)\.tex$/i,'Base'),mask=read(/_(mask|m|s)\.tex$/i,'Multi / Mask')
+ if(!fits.has(base.bytes)){
+  const pixels=new Uint8Array(384*384*4)
+  for(let y=0;y<384;y++)for(let x=0;x<384;x++){
+   const i=base.offset+4*(Math.floor((y+.5)*base.w/384)*base.w+Math.floor((x+.5)*base.w/384))
+   pixels.set(base.bytes.subarray(i,i+4),4*(y*384+x))
+  }
+  const fit=typeof fitIris==='function'?fitIris:require('./align.js')
+  fits.set(base.bytes,fit(pixels))
+ }
+ const f=fits.get(base.bytes)
+ ok(f,'No clear iris edge. Choose Original or try a different Base map.')
+ const smooth=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
+ function red(x,y){
+  const u=(x+.5)/mask.w,v=(y+.5)/mask.w
+  const d2=((u-.5)*360-f.x)**2+((v-.5)*360-f.y)**2
+  if(d2>=f.r*f.r)return 0
+  const edge=smooth((f.r-Math.sqrt(d2))/(2+.04*f.r))
+  const p=base.offset+4*(Math.floor(v*base.w)*base.w+Math.floor(u*base.w))
+  const r=base.bytes[p+2],g=base.bytes[p+1],b=base.bytes[p]
+  // A saturated blue or ruby can be bright despite low luminance.
+  const signal=(.7*Math.max(r,g,b)+.3*(.213*r+.715*g+.072*b))/255
+  const fade=smooth((signal*100-dark)/Math.max(1,soft))
+  const cap=Math.round(255*edge*fade*.72*signal)
+  return Math.min(mask.bytes[mask.offset+4*(y*mask.w+x)+2],cap)
+ }
+ function apply(){
+  const out=Uint8Array.from(mask.bytes),d=view(out)
+  let w=mask.w,off=mask.offset
+  for(let y=0;y<w;y++)for(let x=0;x<w;x++)out[off+4*(y*w+x)+2]=red(x,y)
+  for(let k=1;k<out[14];k++){
+   const next=d.getUint32(28+4*k,true)
+   for(let y=0;y<w/2;y++)for(let x=0;x<w/2;x++){
+    const p=off+8*(y*w+x)+2
+    out[next+4*(y*w/2+x)+2]=Math.round((out[p]+out[p+4]+out[p+4*w]+out[p+4*w+4])/4)
+   }
+   off=next;w>>=1
+  }
+  return maps.map(([name,data])=>[name,data===mask.bytes?out:data])
+ }
+ return {apply,red,w:mask.w}
+}
+return {adaptive,safe,encode,tex,decode,inspect,faceId,materialPaths}
 })()
 if(typeof module!=='undefined')module.exports=Texture
 </script><script>'use strict';
@@ -521,28 +582,65 @@ function checksum(bytes){
  const out=new Uint8Array(16);st.forEach((v,i)=>put(out,i*4,v));return out
 }
 const XYZ=0x100246,weights=[0x4002,0x3e990abb,0x3f162c13,0x3dea747e,0]
-function corePatch(ops,i,j,t){
+function corePatch(ops,i,j,t,at){
  const k=ops.findIndex(r=>r[3]===0x208006&&r[4]===0&&r[5]===14)
  const pick=({[0x100072]:XYZ,[0x1000d2]:0x100386})[ops[k]?.[1]]
  check(k>0&&k<i&&i<j&&pick)
  const rgb=[0x100072,t],src=[XYZ,t],w=[0x100082,t],sw=[0x10003a,t],v=[0x100ff6,t]
  const x=[0x100012,t+1],sx=[0x10000a,t+1],dest=ops[j].slice(1,3)
- const rows=[op(16,...w,...ops[i].slice(3)),op(50|8192,...w,...sw,...lit(-8),...lit(2.5)),
-  op(50,...x,...sw,...lit(-2),...lit(3)),op(56,...w,...sw,...sw),op(56,...w,...sw,...sx)]
- for(const [tag,gain] of [[3076,3],[3075,1.5],[3077,5]]){
-  rows.push(op(24,0x100022,t+1,0x20800a,0,14,...lit(tag/4096)),
-   op(55,...x,0x10001a,t+1,...lit(gain),...(tag===3076?lit(0):sx)))
+ // The boosted bank offsets the A/B/C tags by 24. Normalize before
+ // exact matching. t+2.w survives the center blend, which uses xyz only.
+ const norm=[0x10003a,t+2],extra=[0x100042,t+1],sxtra=[0x10002a,t+1]
+ const rows=[op(16,...w,...ops[i].slice(3)),
+  // Plateau below L=0.16. Fade to zero near L=0.53. Only boosted A-C use this.
+  op(50|8192,...extra,...sw,...lit(-2.7),...lit(1.43)),
+  op(56,...extra,...sxtra,...lit(4.5)),
+  op(50|8192,...w,...sw,...lit(-8),...lit(2.5)),
+  op(50,...x,...sw,...lit(-2),...lit(3)),op(56,...w,...sw,...sw),op(56,...w,...sw,...sx),
+  op(29,...x,0x20800a,0,14,...lit(3096/4096)),
+  op(55,...w,...sx,...sxtra,...sw)]
+ for(const offset of [0,8,16])for(const [tag,gain] of [[3076,3],[3075,1.5],[3077,5]]){
+  rows.push(op(24,0x100022,t+1,...norm,...lit((tag+offset)/4096)),
+   op(55,...x,0x10001a,t+1,...lit(gain),...(!offset&&tag===3076?lit(0):sx)))
  }
  rows.push(op(56,...w,...sw,...sx))
  ops.splice(j+1,0,op(50,...rgb,...src,...v,XYZ,dest[1]),op(24,...w,0x20801a,0,14,...lit(.025)),
    op(55,...rgb,0x100006,t+1,...src,XYZ,dest[1]),op(55,...dest,...v,...src,XYZ,dest[1]))
  ops.splice(i,0,...rows)
- ops.splice(k+1,0,op(56,...rgb,pick,ops[k][2],0x4002,...Array(4).fill(f(1))))
+ // Use the shader's normalized iris distance before its register is reused.
+ // Blend only the inner disk. Preserve outer shading and legacy material output.
+ check(at<k&&[0x10000a,0x10001a,0x10002a,0x10003a].includes(ops[at][3]))
+ const y=[0x100022,t+1],sy=[0x10001a,t+1],z=[0x100042,t+1],sz=[0x10002a,t+1]
+ const rate=[0x20800a,0,14],target=ops[k].slice(1,3),original=[pick,target[1]]
+ const center=[op(56,...rgb,...original,0x4002,...Array(4).fill(f(1))),
+  op(29,...x,...rate,...lit(3096/4096)),
+  op(0,...w,...rate,...lit(-24/4096)),
+  op(55,0x100082,t+2,...sx,...sw,...rate)]
+ // Exact rate tags, including Fixed. t+1.x=Donut, t+1.y=Full.
+ for(const [off,dst,readback] of [[8,x,sx],[16,y,sy]]){
+  for(const n of [3072,3075,3076,3077]){
+   center.push(op(24,...w,...norm,...lit((n+off)/4096)),
+    op(55,...dst,...sw,...lit(1),...(n===3072?lit(0):readback)))
+  }
+ }
+ center.push(op(0,...x,...sx,...sy),
+  op(24,...w,0x20801a,0,14,...lit(.025)),
+  op(55,...x,...sw,...sx,...lit(0)),
+  op(56,...z,...sz,...sx),
+  // Full uses the unmasked linear emission tint, Donut uses zero.
+  op(56,0x100072,t+2,0x208246,0,3,0x208246,0,3),
+  op(56,0x100072,t+2,XYZ,t+2,0x100556,t+1),
+  op(50,0x100072,t+2,...src,...vec([-1,-1,-1]),XYZ,t+2),
+  op(50,...rgb,XYZ,t+2,0x100aa6,t+1,...src),
+  op(54,...target,target[0]===0x100072?XYZ:0x100906,t))
+ ops[ops.findIndex(r=>r[0]===0x2000068)][1]++
+ ops.splice(k+1,0,...center)
+ ops.splice(at,0,op(50|8192,...z,...ops[at].slice(3,5),...lit(-10),...lit(3.2)))
 }
 async function core(bytes){
  const out=await build(bytes,['',0,'',0,true,100,10,false,true])
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',out))
- check(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')==='5e95ed20629b582ac7bda19508d10e5486fa801434db8f1078eca180f34641b6','Core parity check failed. Export blocked.')
+ check(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')==='ab16ce87a2ce91ff4f77d885ac66e483645139ccb3dccbeb2e8d109a458478d9','Core parity check failed. Export blocked.')
  return out
 }
 function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=false]){
@@ -568,7 +666,8 @@ function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=fa
  const at=ops.findIndex((x,k)=>k>=3&&x[0]===0x7000031&&x[5]===0x4001&&x[6]===f(1)&&[75,52,14].every((v,l)=>(ops[k-3+l][0]&2047)===v))
  check(hits.length===1&&decl<at&&at<j&&t===read(part,stats+12)&&t<=30)
  ops[decl][1]+=2
- if(isCore)corePatch(ops,dot,j,t)
+ const before=ops.length,oldMovc=ops.filter(r=>(r[0]&2047)===55).length
+ if(isCore)corePatch(ops,dot,j,t,at)
  else {
  const i=ip/100,s=sp/100,outer=linear(b).map(v=>v*s),delta=linear(a).map((v,k)=>v*i-outer[k])
  const light=orig.slice(3,5),scratch=[0x100072,t],w=[0x100082,t],scalar=[0x10003a,t]
@@ -588,7 +687,8 @@ function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=fa
  out.set(part.subarray(0,code+16));out.set(part.subarray(stats),stats+shift)
  words.forEach((v,k)=>put(out,code+16+4*k,v))
  put(out,24,out.length);put(out,48,stats+shift);put(out,code+4,8+4*words.length);put(out,code+12,words.length+2)
- for(const [index,n] of (isCore?[[0,17],[1,2],[4,12],[20,5]]:[[0,7],[1,2],[4,7]]))put(out,stats+shift+8+4*index,read(part,stats+8+4*index)+n)
+ const added=ops.length-before,mc=ops.filter(r=>(r[0]&2047)===55).length-oldMovc
+ for(const [index,n] of (isCore?[[0,added],[1,3],[4,added-mc-1],[19,1],[20,mc]]:[[0,7],[1,2],[4,7]]))put(out,stats+shift+8+4*index,read(part,stats+8+4*index)+n)
  out.set(checksum(out),4);return out
 }
 async function build(data,settings,scale=100){
@@ -600,7 +700,7 @@ async function build(data,settings,scale=100){
  const code=read(src,16),end=read(src,20),starts=[]
  for(let p=0;p<end;p++)if(src[p]===68&&read(src,p)===0x43425844)starts.push(p)
  check(starts.length===168)
- const out=new Uint8Array(src.length+65536)
+ const out=new Uint8Array(src.length+262144)
  let pos=starts[72],changed=0
  out.set(src.subarray(0,pos))
  for(let k=72;k<168;k++){
@@ -650,7 +750,7 @@ async function savedPack(rows,assets){
  check(assets.length===3&&rows.length>=2&&rows.length<=64,'Expected three shared maps and a single face.')
  const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
  const group={Version:0,Name:'Glow brightness',Description:'Original materials plus lower emission levels where supported.',Priority:0,Type:'Single',DefaultSettings:0,Options:[]}
- const meta={FileVersion:3,Name:'Xela Luminis - Saved glow '+maps().faceId(rows[0].path),Version:'0.8.0-alpha.8',Author:'Xela Shade',Website:'',ModTags:[],Description:'Private eye material presets. No shader override.'}
+ const meta={FileVersion:3,Name:'Xela Luminis - Saved glow '+maps().faceId(rows[0].path),Version:'1.1.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Private eye material presets. No shader override.'}
  const files=[]
  for(const [i,m] of assets.entries()){
   check(maps().safe(m.path)&&!base.Files[m.path])
@@ -685,7 +785,7 @@ async function pack(data,settings,assets=[],face=null,progress=()=>{}){
  const [a,i,b,s,adaptive]=cfg,mode=adaptive?(cfg[7]?'Night boost':'Adaptive'):'Fixed'
  const label=a+' '+i+'% / '+b+' '+s+'%'
  const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
- const meta={FileVersion:3,Name:'Xela Luminis - '+mode+' '+label.replace(' / ',' + '),Version:'0.8.0-alpha.7',Author:'Xela Shade',Website:'',ModTags:[],Description:'Shared iris shader. Disable other iris shader packs.'}
+ const meta={FileVersion:3,Name:'Xela Luminis - '+mode+' '+label.replace(' / ',' + '),Version:'1.1.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Shared iris shader. Disable other iris shader packs.'}
  const group={Version:0,Name:'Iris / Sclera',Description:mode,Priority:0,Type:'Single',DefaultSettings:0,Options:[{...base,Name:'Original - pass through'},{...base,Name:label,Files:{'shader/sm5/shpk/iris.shpk':'shaders/'+cfg.slice(0,4).join('_')+'.shpk'}}]}
  const custom=group.Options[1],entries=[]
  if(shader)entries.push([Object.values(custom.Files)[0],shader])
@@ -861,9 +961,13 @@ $('align').onclick=()=>{
 }
 $('resetFit').onclick=()=>{resetFit();$('rad').oninput()}
 for(const id of ['xFit','yFit'])$(id).oninput=()=>$('rad').oninput()
-function drawPreview(maps,rgb,night){
+function drawPreview(maps,rgb,night,mode=0,nightBoost=false,plan=null,show=false){
  const canvas=$('eye'),ctx=canvas.getContext('2d')
 
+ $('manualGlow').hidden=mode===3||!!plan
+ $('align').hidden=$('resetFit').hidden=mode===3||!!plan
+ $('light').disabled=mode===3&&show
+ if(mode===3)fitStatus('')
  $('light').textContent=daylight?'View at night':'View in daylight'
  const base=maps?.find(([name])=>/_(base|d)\.tex$/i.test(name))?.[1]
  if(base!==lastBase){
@@ -901,17 +1005,45 @@ function drawPreview(maps,rgb,night){
   }
   ctx.fillStyle=daylight?'#05102018':'#02101b88';ctx.beginPath();ctx.arc(0,0,128,0,7);ctx.fill()
  }
+ if(mode===3||plan){
+  if(!plan){
+   $('caption').textContent='Mask unavailable. Check the message under Export.'
+  }else{
+   const b=document.createElement('canvas');b.width=b.height=384
+   const g=b.getContext('2d'),img=g.createImageData(384,384)
+   const power=daylight?1:1+[.75,.35,1.25,0][night]*(nightBoost?4.5:1)
+   for(let j=0;j<384;j++)for(let i=0;i<384;i++){
+    const a=plan.red(Math.floor((i+.5)*plan.w/384),Math.floor((j+.5)*plan.w/384)),p=4*(384*j+i)
+    for(let k=0;k<3;k++)img.data[p+k]=show?a:a*power*(rgb?.[k]||0)
+    img.data[p+3]=255
+   }
+   g.putImageData(img,0,0)
+   ctx.globalCompositeOperation=show?'source-over':'screen'
+   ctx.drawImage(b,-180,-180,360,360)
+   if(show)$('art').textContent='MULTI  /  RED'
+   $('caption').textContent=show?'Export mask · black blocks emission. Intensity and Night boost affect lighting only.':mode===3?'Adaptive Mask · automatic iris fit. Lighting is simulated.':'Baked mask · simulated lighting. Intensity is relative to the imported pack.'
+  }
+  ctx.restore();return
+ }
+ if(!bitmap&&mode){
+  ctx.fillStyle='#040910';ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.fill()
+ }
  const c=rgb||(!maps?.length?[.055,.36,.285]:null)
  if(c&&c.length===3&&c.every(Number.isFinite)){
-  const boost=daylight?1:[1.75,1.35,2.25,1][night]
+  const mult=nightBoost?4.5:1
+  const boost=daylight?1:1+[.75,.35,1.25,0][night]*mult
   const glow=ctx.createRadialGradient(x,y,0,x,y,radius)
-  glow.addColorStop(0,'transparent');glow.addColorStop(.32,'rgba('+c.map(v=>Math.min(255,Math.max(0,v*255*boost))).join(',')+',0.85)')
+  const center='rgba('+c.map(v=>Math.min(255,Math.max(0,v*255*boost))).join(',')+',0.85)'
+  glow.addColorStop(0,mode===2?center:'transparent')
+  if(mode===1)glow.addColorStop(.22,'transparent')
+  glow.addColorStop(.32,center)
   glow.addColorStop(1-soft*.95, 'rgba('+c.map(v=>Math.min(255,Math.max(0,v*255*boost))).join(',')+',0.55)')
   glow.addColorStop(1,'transparent');ctx.globalCompositeOperation='screen';ctx.fillStyle=glow;ctx.fillRect(-180,-180,360,360)
  }
  if(!bitmap){
   ctx.globalCompositeOperation='source-over'
   for(const [x,y,r,fill] of [[0,0,40,'#040910'],[-44,-58,15,'#ebffffcd'],[-17,-70,6,'#fff9']]){
+   if(mode&&r===40)continue
    ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill()
   }
  }
@@ -957,7 +1089,7 @@ function parse(bytes){
 }
 const payload=(Name='',Files={})=>({Name,Files,Priority:0,Description:'',FileSwaps:{},Manipulations:[]})
 const json=(k,obj)=>[k+'.json',new TextEncoder().encode(JSON.stringify(obj,null,2))]
-const meta=(name,Description)=>json('meta',{FileVersion:3,Name:'Xela Luminis - '+name+' v0.9.8',Description,Version:'0.9.8',Author:'Xela Shade',Website:'',ModTags:[]})
+const meta=(name,Description)=>json('meta',{FileVersion:3,Name:'Xela Luminis - '+name+' v1.1.0',Description,Version:'1.1.0',Author:'Xela Shade',Website:'',ModTags:[]})
 function convertedName(source){
  // Only remove the generated suffix used by the old Eye Studio exporter.
  const legacy=/^(?:Xela Luminis\s+[-–—]|\[XL\])/i.test(source.trim())
@@ -982,6 +1114,10 @@ const path=()=>el('path').value.trim().replaceAll('\\','/').toLowerCase()
 const valid=()=>/^chara\/human\/(c\d{4})\/obj\/face\/(f\d{4})\/material\/(?:v\d{4}\/)?mt_\1\2_iri_[a-z]\.mtrl$/.test(path())
 let source=null,bundle=null,serial=0,choices=[],slots=[],busy=false
 const loose=()=>E('origin').selectedIndex===1, plain=()=>E('kind').selectedIndex===1
+const shape=()=>E('emissionShape').selectedIndex||0
+const modes=['Original','Donut','Full','Adaptive Mask'],rates=[3076,3075,3077,3072]
+const boosted=()=>!plain()&&!!source?.rgb&&E('boost').checked
+const required=()=>boosted()||shape()?'1.1.0':'0.9.8 or 1.1.0'
 const preset=()=>E('preset').selectedIndex
 function color(){
  const base=preset()===1?[.055,.36,.285]:preset()===2?el('hex').value.slice(1).match(/../g)?.map(v=>parseInt(v,16)/255):source?.rgb
@@ -1049,6 +1185,7 @@ async function applySetup(){
   el('confirm').checked=false
   attach(parsed,data.path,true)
   defaultNight=choice.night??0
+  if(defaultNight===3&&choice.referenceBoost)E("boost").checked=true
   templateCredit=choice.credit
   E('setupMsg').textContent='Face setup ready · '+templateCredit
   say('report',loose()?'Add your Base, Normal and Mask textures.':'Your three textures are linked to this face.')
@@ -1102,7 +1239,9 @@ E('template').onchange=async()=>{
   await filterFaces(templates,true)
  }catch(e){if(token===serial)E('setupMsg').textContent=e.message}
 }
+let adaptivePlan=null
 function problem(){
+ adaptivePlan=null
  if(busy)return 'Reading files…'
  const failed=slots.find(s=>s.error)
  if(failed)return failed.title+' failed to load. Replace it or click Clear to remove it.'
@@ -1119,6 +1258,10 @@ function problem(){
  }
  if(plain())return ''
 
+ if(shape()===3){
+  try{adaptivePlan=Texture.adaptive(bundle.maps,+E('protect').value,+E('fade').value)}
+  catch(e){return e.message}
+ }
  if(!valid())return 'Check the face codes in the material path.'
  const missing=source.refs.filter(k=>!paths.includes(k.toLowerCase()))
  if(missing.length)return 'Missing texture for '+missing.join(', ')
@@ -1136,6 +1279,27 @@ function update(){
  E('manual').hidden=raw||!setupMode
  el('audit').hidden=raw||!source
  E('target').hidden=raw||!source||el('path').readOnly
+ if(!source){E('emissionShape').selectedIndex=0;E('boost').checked=false}
+ E('boost').disabled=raw||!source?.rgb
+ E('boostHelp').textContent=raw?'Textures only skips Night boost.':boosted()?'Use Core 1.1 for the stronger curve. Start with Soft. Fixed skips boost.':'Stronger glow in dim light for Reference, Soft and Strong. Fixed stays unchanged.'
+ E('emissionShape').disabled=raw||!source?.rgb
+ E('shapeNote').textContent=raw?'Shape is skipped for textures only.':[
+ 'Keeps the original material’s glow pattern.',
+ 'Leaves the center unlit by emission. Supports Core 1.1.',
+ 'Extends emission through the pupil. Supports Core 1.1.',
+ 'Uses Base colors to limit glow in the exported Multi red channel. Raise protection to keep dark lines clear. Increase softness for a gentler transition.'
+ ][shape()]
+ E('adaptiveControls').hidden=raw||shape()!==3
+ E('protectVal').textContent=E('protect').value+'%'
+ E('fadeVal').textContent=E('fade').value+'%'
+ let displayPlan=adaptivePlan
+ if(!raw&&String(bundle?.meta?.Description).includes('Emission shape Adaptive Mask.')){
+  E('shapeNote').textContent+=' This pack already has a mask. Original keeps it. Reload the unconverted pack to retune. Intensity scales the imported RGB.'
+  if(shape()===0)try{
+   const {bytes,w,offset}=Texture.tex(bundle.maps.find(([name])=>roles[2].test(name))[1])
+   displayPlan={w,red:(x,y)=>bytes[offset+4*(y*w+x)+2]}
+  }catch{}
+ }
  E('tune').disabled=raw;E('included').hidden=raw
  E('gain').disabled=E('preset').disabled=!source?.rgb
  E('preset').options[1].disabled=source?.fields.get(0x2c2a34dd)?.len!==12
@@ -1144,13 +1308,13 @@ function update(){
  say('tint',raw?'Textures only skips all material edits.':!source?'Load a compatible material to edit emission.':!source.rgb?'Material has no editable RGB field.':preset()===1?'Mint emission with neutral diffuse.':preset()===2?'Replaces emission RGB. The artwork affects the final hue.':'Uses the original RGB. At 100% the source tint is unchanged.')
  const name=bundle?.meta.Name
  E('name').textContent=name?(raw?textureName(name):convertedName(name))+'  ·  '+bundle.maps.length+' maps':raw?'Texture pack':'[XL] Original mod name'
- E('hint').textContent=raw?'Exports the selected textures without a shader or material.':'Enable this pack with Core v0.9.8. Disable the original eye mod. Keep your conversion private.'
+ E('hint').textContent=raw?'Exports the selected textures without a shader or material.':'Enable with Core '+required()+'. Disable the original eye mod. Keep your conversion private.'
  el('export').textContent=raw?'Download textures ↓':'Download converted eyes ↓'
  el('export').disabled=!!error||!el('confirm').checked
  say('out',error)
  // Preview can use the Base slot immediately. Exports always require real paths.
  const preview=loose()?slots.filter(s=>s.bytes).map(s=>[s.role===0?'preview_base.tex':s.path.value,s.bytes]):raw&&bundle?.originalMaps?bundle.originalMaps:bundle?.maps
- drawPreview(preview,raw?null:color(),raw?3:defaultNight)
+ drawPreview(preview,raw?null:color(),raw?3:defaultNight,raw?0:shape(),boosted(),displayPlan,shape()===3&&E("showMask").checked)
 }
 function reset(){
  E('patternRow').hidden=true;defaultNight=0;clearTemplate();setupMode=false;E('material').showName()
@@ -1160,6 +1324,12 @@ function reset(){
  say('report','');update()
 }
 function attach(parsed,target,lock){
+ E('protect').value='12';E('fade').value='35';E('showMask').checked=false
+ const [ring,rate,power]=parsed.values
+ const bank=rate*4096>=3096?24:0
+ const mode=ring===0&&power===Math.fround(.025)?modes.slice(0,3).findIndex((_,i)=>rates.includes(rate*4096-bank-i*8)):-1
+ E('emissionShape').selectedIndex=Math.max(0,mode)
+ E('boost').checked=mode>=0&&bank===24&&!!parsed.rgb
  source=parsed;el('path').value=target;el('path').readOnly=lock
  E('target').hidden=el('audit').hidden=false
  el('facts').textContent=[...(lock?[target]:[]),'iris.shpk',...source.refs,'','Material keys',...source.keys,'Source RGB',source.rgb?.join(' / ')||'Unavailable'].join('\n')
@@ -1284,6 +1454,7 @@ async function loadFace(keepPattern){
     pack.variant='All night presets'
    }
    bundle=pack;attach(parsed,data.path,true)
+   if(choice.night===3&&choice.referenceBoost)E("boost").checked=true
   }else{bundle=data;bundle.originalMaps=data.maps;setupMode=true;resetFaces();E('manual').hidden=false}
   say('report','Ready · '+bundle.meta.Name+' · '+bundle.maps.length+' textures · '+bundle.meta.Author)
  }catch(e){if(token===serial)say('report',e.message,true)}
@@ -1306,9 +1477,10 @@ async function eyeChoices(rows){
   const ordered=nightNames.map(name=>group.find(f=>f.variant===name))
   if(group.length===4&&ordered.every(f=>f?.single&&f.materialOnly)){
    try{
-    let baseline
+    let baseline,referenceBoost=false
     for(const f of ordered){
      const bytes=(await f.load()).bytes.slice(),parsed=parse(bytes)
+     if(f===ordered[0])referenceBoost=parsed.values[0]===0&&parsed.values[2]===Math.fround(.025)&&[3100,3108,3116].includes(parsed.values[1]*4096)
      for(const id of ids){
       const start=parsed.fields.get(id).pos
       bytes.fill(0,start,start+4)
@@ -1317,7 +1489,7 @@ async function eyeChoices(rows){
      baseline=bytes
     }
     const index=Math.max(0,ordered.findIndex(f=>f.preferred))
-    result.push({...ordered[index],night:index,label:Texture.faceId(ordered[index].path)})
+    result.push({...ordered[index],night:index,referenceBoost,label:Texture.faceId(ordered[index].path)})
     continue
    }catch{ /* Keep distinct choices when artwork equivalence is uncertain. */ }
   }
@@ -1345,6 +1517,8 @@ E('drop').ondragleave=()=>E('drop').classList.remove('over')
 E('drop').ondrop=e=>{e.preventDefault();E('drop').ondragleave();el('input').value='';el('input').showName(e.dataTransfer.files[0]);readPack(e.dataTransfer.files[0])}
 for(const k of ['path98','title','author','kind'])E(k).oninput=()=>{el('confirm').checked=false;update()}
 for(const k of ['preset','confirm98'])E(k).onchange=update
+E('boost').onchange=E('emissionShape').onchange=()=>{el('confirm').checked=false;update()}
+E('protect').oninput=E('fade').oninput=E('showMask').onchange=update
 E('gain').oninput=update
 for(const k of ['rad','soft'])E(k).oninput=()=>{fitStatus('');update()}
 E('light').onclick=()=>{daylight=!daylight;update()}
@@ -1354,7 +1528,7 @@ el('export').onclick=()=>{
  update();if(el('export').disabled)return
  const tag=path().split('/').pop().slice(0,-5)
  const {meta:original,variant}=bundle
- const maps=plain()&&bundle.originalMaps?bundle.originalMaps:bundle.maps
+ const maps=adaptivePlan?adaptivePlan.apply():plain()&&bundle.originalMaps?bundle.originalMaps:bundle.maps
  const label=original.Name+' · '+variant
  const mapping={},entries=[]
  maps.forEach(([target,bytes],i)=>{
@@ -1362,8 +1536,9 @@ el('export').onclick=()=>{
   mapping[target]=dest;entries.push([dest,bytes])
  })
  const info={FileVersion:3,Name:convertedName(original.Name),Author:original.Author,
-  Website:typeof original.Website==='string'?original.Website:'',Version:'1.0.0',ModTags:[],
-  Description:'Private Eye Studio conversion of '+label+' ('+(original.Version||'unknown version')+'). Material '+tag+'. Requires Luminis Core 0.9.8. Disable the original and other overlays. Follow the original permissions.\n\nOriginal description\n'+(original.Description||'')}
+  Website:typeof original.Website==='string'?original.Website:'',Version:'1.1.0',ModTags:[],
+  Description:'Private Eye Studio conversion of '+label+' ('+(original.Version||'unknown version')+'). Material '+tag+'. Emission shape '+modes[shape()]+'. Night boost '+(boosted()?'on':'off')+'. Requires Luminis Core '+required()+'. Disable the original and other overlays. Follow the original permissions.\n\nOriginal description\n'+(original.Description||'')}
+ if(adaptivePlan)info.Description+='\nAdaptive Mask baked into Multi. Dark protection '+E('protect').value+'%, softness '+E('fade').value+'%.'
  if(templateCredit)info.Description+='\n\nFace setup from '+templateCredit
  if(plain()){
   info.Name=textureName(original.Name)
@@ -1374,13 +1549,13 @@ el('export').onclick=()=>{
  entries.push(json('meta',info),json('default_mod',payload('',mapping)))
  const Options=nightNames.map((label,i)=>{
   const bytes=source.bytes.slice(),d=new DataView(bytes.buffer)
-  ids.forEach((id,j)=>d.setFloat32(source.fields.get(id).pos,[0,[3076,3075,3077,3072][i]/4096,.025][j],true))
+  ids.forEach((id,j)=>d.setFloat32(source.fields.get(id).pos,[0,(rates[i]+(shape()===3?0:shape()*8)+(boosted()&&i!==3?24:0))/4096,.025][j],true))
   if(preset()===1)for(let j=0;j<3;j++)d.setFloat32(source.fields.get(0x2c2a34dd).pos+4*j,1,true)
   if(preset()||Number(E('gain').value)!==100)color()?.forEach((v,j)=>d.setFloat32(source.fields.get(tint).pos+4*j,v,true))
   const name='materials/'+label[0]+'.mtrl';entries.push([name,bytes])
   return payload(label,{[path()]:name})
  })
- entries.push(json('group_001_night',{Name:'Night strength',Type:'Single',Version:0,Priority:0,DefaultSettings:defaultNight,Description:'D disables extra boost.',Options}))
+ entries.push(json('group_001_night',{Name:'Night strength',Type:'Single',Version:0,Priority:0,DefaultSettings:defaultNight,Description:boosted()?'Night boost on for A, B and C. D stays fixed.':'D disables extra boost.',Options}))
  download(entries,eyeFilename(info.Name));say('out','Converted eyes exported. Enable with Core and disable the original and old overlays.')
 }
 E('copyCore').onclick=async()=>{
@@ -1401,11 +1576,11 @@ el('shader').onchange=async()=>{
   say('status','Verifying source and building Core…')
   const result=await Studio.core(new Uint8Array(await file.arrayBuffer()))
   if(t!==ticket)return
-  core=result;el('build').disabled=false;say('status','Verified · Core v0.9.8 is ready to download.')
+  core=result;el('build').disabled=false;say('status','Verified · Core v1.1.0 is ready to download.')
  }catch(e){if(t===ticket)say('status',e.message,true)}
 }
 el('build').onclick=()=>{
- if(core)download([meta('Core','Shared iris shader. Use a converted eye mod. Disable other iris shaders.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v0.9.8.pmp')
+ if(core)download([meta('Core','Shared iris shader. Use a converted eye mod. Disable other iris shaders.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v1.1.0.pmp')
 }
 fresh()
 })()

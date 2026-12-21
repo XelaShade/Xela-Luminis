@@ -1,31 +1,148 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
-<title>Eye Studio · Xela Luminis</title>
+<title>Eye Studio 1.1 · Xela Luminis</title>
+<meta name="description" content="Convert compatible FFXIV eye mods for Penumbra, customize adaptive glow and preview your eyes locally in your browser.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 30%,#14262a,transparent 55%),#090e13;color:#eef3f3;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
-main,header{max-width:1120px;margin:auto;padding:0 28px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:76px;border-bottom:1px solid #263139;font-size:14px}strong{letter-spacing:3px;font: bold 17px Georgia,serif}a,summary{color:#9fe6d5}a{text-decoration:none}a:hover{text-decoration:underline}h1{font:normal 48px Georgia;margin:26px 0 4px;letter-spacing:-1px}p{color:#acbbc2;margin:6px 0 20px}.tag,small{font:12px monospace;color:#87e7cc;letter-spacing:1px}.tag{border:1px solid #365854;border-radius:6px;padding:5px 8px}article{display:grid;grid-template-columns:1.08fr 1fr;gap:20px}section{background:#111921;border:1px solid #29363e;border-radius:18px;padding:22px;min-width:0}button,input,select{font:inherit;color:inherit;accent-color:#73dfbc}button,select,.hex{background:#192530;border:1px solid #374752;padding:9px 12px;border-radius:9px;cursor:pointer}button:hover,select:hover{border-color:#81e5c6}button:disabled{opacity:.46;cursor:default}canvas{width:100%;display:block;border-radius:12px;margin:18px 0;background:#030609}.thin{font-size:13px;color:#abbcc4}h2{font-size:17px;font-weight:550;margin:0}select{width:100%;margin-top:9px}label{display:block}.hex{font:15px monospace;width:102px;cursor:text}.hex:invalid{border-color:salmon}input[type=color]{width:46px;height:38px;border:0;padding:0;background:none;cursor:pointer}input[type=range]{width:100%;margin:12px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}fieldset{border:0;padding:0;margin:18px 0}fieldset:disabled{opacity:.4}fieldset .row h2{margin-right:auto}output{font:14px monospace;color:#93efd5}#drop{display:block;width:100%;background:#102427;border:1px dashed #51847b;padding:15px;margin-top:14px;color:#96eed3}#drop.over{background:#22594e}#save{width:100%;padding:13px;background:#8ce9ca;color:#07231e;border:none;font-weight:700;margin-top:12px}#status{margin:8px 0;overflow-wrap:anywhere}details{margin:18px 0 32px;color:#bacad2;overflow-wrap:anywhere}summary{cursor:pointer}.tools button{font-size:13px;padding:6px 10px}button[aria-pressed=true]{color:#92f1d6;background:#1c413d}hr{border:0;border-top:1px solid #2b3943;margin:17px 0}code{font-size:13px}#clear{padding:2px 7px;font-size:12px}
-@media(max-width:790px){article{grid-template-columns:1fr}main,header{padding:0 14px}section{padding:16px}h1{font-size:38px}strong{font-size:14px;letter-spacing:1px}.tag{display:none}header{height:60px}}
+main,header{max-width:1520px;margin:auto;padding:0 28px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:76px;border-bottom:1px solid #263139;font-size:14px}strong{letter-spacing:3px;font: bold 17px Georgia,serif}a,summary{color:#9fe6d5}a{text-decoration:none}a:hover{text-decoration:underline}h1{font:normal 48px Georgia;margin:26px 0 4px;letter-spacing:-1px}p{color:#acbbc2;margin:6px 0 20px}.tag,small{font:12px monospace;color:#87e7cc;letter-spacing:1px}.tag{border:1px solid #365854;border-radius:6px;padding:5px 8px}article{display:grid;gap:clamp(12px,1.3vw,20px)}section{background:#111921;border:1px solid #29363e;border-radius:18px;padding:22px;min-width:0}button,input,select{font:inherit;color:inherit;accent-color:#73dfbc}button,select,.hex{background:#192530;border:1px solid #374752;padding:9px 12px;border-radius:9px;cursor:pointer}button:hover,select:hover{border-color:#81e5c6}button:disabled{opacity:.46;cursor:default}canvas{width:100%;display:block;border-radius:12px;margin:18px 0;background:#030609}.thin{font-size:13px;color:#abbcc4}h2{font-size:17px;font-weight:550;margin:0}select{width:100%;margin-top:9px}label{display:block}.hex{font:15px monospace;width:102px;cursor:text}.hex:invalid{border-color:salmon}input[type=color]{width:46px;height:38px;border:0;padding:0;background:none;cursor:pointer}input[type=range]{width:100%;margin:12px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}fieldset{border:0;padding:0;margin:18px 0}fieldset:disabled{opacity:.4}fieldset .row h2{margin-right:auto}output{font:14px monospace;color:#93efd5}#drop{display:block;width:100%;background:#102427;border:1px dashed #51847b;padding:15px;margin-top:14px;color:#96eed3}#drop.over{background:#22594e}#save{width:100%;padding:13px;background:#8ce9ca;color:#07231e;border:none;font-weight:700;margin-top:12px}#status{margin:8px 0;overflow-wrap:anywhere}details{margin:18px 0 32px;color:#bacad2;overflow-wrap:anywhere}summary{cursor:pointer}.tools button{font-size:13px;padding:6px 10px}button[aria-pressed=true]{color:#92f1d6;background:#1c413d}hr{border:0;border-top:1px solid #2b3943;margin:17px 0}code{font-size:13px}#clear{padding:2px 7px;font-size:12px}
+@media(max-width:790px){main,header{padding:0 14px}section{padding:16px}h1{font-size:38px}strong{font-size:14px;letter-spacing:1px}.tag{display:none}header{height:60px}}
+[hidden]{display:none!important}h1{font-size:38px;margin-top:18px}section{padding:20px}article{align-items:start}canvas{margin:12px 0}header{height:62px}
+select{margin:5px 0 9px}#controls fieldset{margin:9px 0}input[type=range]{margin:7px 0}
+input[type=file]{display:block;width:100%;font-size:13px;margin:9px 0}input::file-selector-button{background:#23443e;border:none;color:#baffed;padding:9px;border-radius:6px;cursor:pointer}
+.path{background:#080f15;color:#d6edea;border:1px solid #385260;border-radius:6px;font:13px monospace;width:100%;padding:9px}
+#slots details{margin:8px 0}#slots{margin-bottom:10px}#notice{color:#f4cb92;overflow-wrap:anywhere}.row label{flex:1}
+#origin{font-weight:550;color:#a5f4d8}#help{margin-top:12px}.step{font:12px monospace;color:#83e9c6;margin-right:7px}#result{margin-top:8px}
+#lookup{margin:16px 0;padding:14px;border:1px solid #31444b;border-radius:12px}.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}.pickers select{margin:4px 0;width:100%}#guidePaths input{font:13px monospace;background:#0c151d;color:#acf2df;border:1px solid #30434c;border-radius:6px;width:100%;padding:9px;margin:4px 0 9px;box-sizing:border-box}@media(max-width:540px){.pickers{grid-template-columns:1fr}}
+#facePanel,#packOptions,details{margin:14px 0}#packName{color:#8ce7ce}#archive input[type=file]{max-width:100%}#face{margin-top:6px}#notice{color:#9fe6d5}select{max-width:100%}
+#tabs{justify-content:flex-start;margin:14px 0}#convert section{min-width:0}#convert label{margin:12px 0}#convert .drop98{padding:14px;border:1px dashed #47877b;border-radius:12px;background:#102427;color:#a7f9da}#convert pre{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.core98{margin:18px 0 38px}#report98,#out98,#status98{font-size:14px;color:#9fe6d5;margin:12px 0;overflow-wrap:anywhere}#convert .error{color:#ffc09b}#export98{background:#91ebcb;color:#092c28;font-weight:bold;width:100%;padding:13px}#colors98{justify-content:flex-start}#convert .path{margin-top:6px}
+#convert{padding-bottom:32px}article>div{min-width:0}.editing section+section{margin-top:16px}#convert h2{font-size:18px;margin-bottom:12px}
+#convert .drop98.over{background:#24574c}#convert .core98{margin:0 0 20px}#convert .core98 details{margin:0}
+#convert .core98 summary{font-weight:600;font-size:16px}#convert .core98 p{margin-top:14px}
+#frame{position:relative;background:radial-gradient(ellipse,#193b3a,#081117 70%);border:1px solid #2a4044;border-radius:12px;overflow:hidden}
+#frame canvas{margin:0;background:transparent}#frame small{position:absolute;top:12px;left:14px;font-size:10px}
+#frame button{position:absolute;bottom:10px;right:10px;font-size:12px;padding:5px 10px}
+#convert .row{flex-wrap:wrap}#convert output{float:right}#convert .tag{font-size:10px}
+#convert .summary{background:#0b141a;border-radius:10px;padding:12px 14px;overflow-wrap:anywhere;color:#98e7d1}
+#convert legend{font-weight:600}#convert fieldset{min-width:0;margin:0}#convert .thin{margin:8px 0}
+#convert input:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid #92efd0;outline-offset:2px}
+#coreSteps{padding-left:1.5rem;margin:12px 0}#coreSteps li{padding:4px 0 4px 5px}#coreSteps li::marker{color:#94edcf;font-weight:600}
+#corePath{flex:1 1 230px;min-width:0;margin:0!important;font-size:14px;color:#aff5df}
+#coreSteps .row{justify-content:flex-start;margin:9px 0 3px}
+#copyCore{color:#99f0d5}#copyNote{color:#a5eed9;font-size:13px}
+#convert .pickFile{display:flex;align-items:center;gap:9px;margin:9px 0;min-width:0;font-size:13px}
+#convert .pickFile button{flex:none;cursor:pointer;color:#baffed;background:#23443e;padding:8px 11px;border-radius:7px}
+.pickFile span{overflow-wrap:anywhere;min-width:0}#manual{border-left:2px solid #488877;padding-left:14px;margin:16px 0}#manual ol{padding-left:18px}#manual li{margin:6px 0}
+/* Import can grow independently while the glow controls and preview stay paired. */
+article{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"imports editing preview"}
+.imports{grid-area:imports;overflow-wrap:anywhere}
+.editing{grid-area:editing}
+.preview{grid-area:preview}
+.preview details:last-child{margin-bottom:0}
+.pickers label,.row label,select{min-width:0}
+@media(min-width:720px){
+ .preview,.editing{position:sticky;top:14px}
+}
+@media(max-width:1199px){
+ main,header{padding-inline:14px}
+ article section{padding:14px}
+ .pickers select{padding-inline:6px;font-size:14px}
+ #convert .drop98{padding:10px}
+ .preview .row{gap:6px}
+}
+@media(max-width:999px){
+ article{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"imports imports" "editing preview"}
+}
+@media(max-width:719px){
+ article{grid-template-columns:minmax(0,1fr);grid-template-areas:"imports" "preview" "editing"}
+}
 </style>
-<header><strong>✧ XELA LUMINIS</strong><nav><span class="tag">0.7 ALPHA</span><a href="material.html">Material builder ↗</a></nav></header>
-<main><h1>Eye Studio</h1><p>Design a dual-color iris shader for FFXIV. Your files stay on this device.</p>
-<article><section>
-<div class="row tools"><small>SIMULATION</small><nav><button id="day" aria-pressed="false">Day</button><button id="night" aria-pressed="true">Night</button></nav></div>
-<canvas width="950" height="470" id="eye" aria-label="Illustrative dragon eye color preview"></canvas>
-<div class="thin">Illustration only. Your eye textures, reflections and scene lighting affect the result in game.</div>
-<hr>
-<div class="row"><h2>Source shader</h2><button id="clear" hidden>Clear</button></div>
-<input type="file" id="file" accept=".shpk" hidden><button id="drop">＋ Choose or drop iris.shpk</button>
-<div id="status" class="thin" role="status">Use a clean, unpacked DX11 shader. One revision supported.</div>
+<header><strong>✧ XELA LUMINIS</strong><span class="tag">1.1</span></header>
+<main id="convert"><h1>Eye Studio</h1><p>Build an eye mod for Penumbra. Your files stay on this device.</p>
+<section class="core98"><details><summary>Luminis Core　<span class="tag">INSTALL ONCE</span></summary>
+<p>Build Core 1.1 for stronger Night boost. Disable the old Core, enable this one and restart the game. Existing boosted packs also use the stronger curve. Start with Soft.</p>
+<h2>Get iris.shpk from TexTools</h2>
+<ol id="coreSteps">
+<li>Open <b>FFXIV TexTools</b> and choose <b>Tools → File Operations → Export File</b>.</li>
+<li>Paste this game path into TexTools and export the original file. Save <b>iris.shpk</b> somewhere easy to find, like your Desktop.
+<div class="row"><input id="corePath" class="path" aria-label="TexTools game path" readonly value="shader/sm5/shpk/iris.shpk"><button id="copyCore" type="button">Copy path</button><span role="status" id="copyNote"></span></div></li>
+<li>Back in Eye Studio, select the saved <b>iris.shpk</b> below. Once verified, click <b>Download Core</b>.
+<div class="thin">Original shader<input hidden aria-label="Original shader" id="shader98" type="file" accept=".shpk"></div><button id="build98" disabled>Download Core ↓</button>
+<div id="status98" role="status"></div></li>
+<li>Import the downloaded <b>Core .pmp</b> into Penumbra and enable it in your character’s collection. Restart the game after changing shaders.</li>
+</ol>
+<hr><b>Suggested Penumbra priorities</b>　Core · 3　 /　 Converted eyes · 4
+<p class="thin">Disable older Luminis experiments and other iris shader replacements. Disable the original eye mod and old overlays. Leave ReShade Effect Shader Toggler disabled during testing. The Core is shared. Matching materials on other characters can respond too.</p></details></section>
+<article>
+<section class="imports">
+<h2><span class="step">01</span> Import eyes</h2>
+<label>Source<select id="origin"><option>Eye mod (.pmp, .ttmp, .ttmp2)</option><option>Individual textures (.dds, .tex, .png)</option></select></label>
+<div id="archive"><div class="drop98" id="drop">Drop a PMP, TTMP or TTMP2 here<input hidden aria-label="Eye mod" type="file" id="input98" accept=".pmp,.ttmp,.ttmp2"></div>
+</div>
+<div id="character" hidden><b>Character</b>
+<div class="pickers"><label>Race<select id="race"></select></label><label>Gender<select id="gender"></select></label><label>Clan<select id="clan"></select></label><label>Face<select id="faceNumber"></select></label></div>
+<div id="faceNote" class="thin" role="status"></div></div>
+<label id="variants98" hidden>Eye style<select id="face98"></select></label>
+<label id="patternRow" hidden><span id="patternLabel">Texture pattern</span><select id="pattern"></select></label>
+<div id="loose" hidden>
+<div class="row"><label>Mod name<input class="path" id="title" maxlength="90" placeholder="My eyes"></label><label>Creator<input class="path" id="author" maxlength="100" placeholder="Original artist"></label></div>
+<p class="thin">Use square BGRA8 TEX, uncompressed 32-bit DDS or PNG. Choose a face setup below to fill in the paths for you.</p></div>
+<div id="manual" hidden>
+<b>Use an eye mod that fits your face</b>
+<p class="thin">These textures need instructions for where to appear and how to glow. Choose a compatible eye pack for the same face, such as a working [XL] pack. Eye Studio reads its settings and uses your textures.</p>
+<div>Face setup · PMP, TTMP or TTMP2<input hidden aria-label="Face setup" type="file" id="template" accept=".pmp,.ttmp,.ttmp2"></div>
+<label id="setupList" hidden>Setup style<select id="setupChoice"></select></label>
+<div id="setupMsg" class="thin" role="status"></div>
+<details><summary>Advanced · use a material file instead</summary>
+<p class="thin">A material (.mtrl) links your eye textures to the shader. If you have no compatible pack, export one from the character wearing the eyes.</p>
+<ol class="thin"><li>In Penumbra, open <b>Advanced Editing → Import from Screen</b> and refresh the list.</li>
+<li>Expand your character’s face and look for an iris material such as <code>mt_c0801f0002_iri_a.mtrl</code>. Check that it uses <code>iris.shpk</code>.</li>
+<li>Export the material, keep its filename and select it below. Check the face path before converting.</li></ol>
+<input hidden aria-label="Iris material" type="file" id="material" accept=".mtrl"></details>
+<p class="thin">Just packaging textures? Select <b>Textures only</b> in Step 03 to skip face setup.</p></div>
+<div id="slots"></div>
+<div id="report98" role="status">Choose an eye mod to see its supported faces.</div>
+<label id="target" hidden>Game material path<input id="path98" class="path" spellcheck="false"></label>
+<details id="audit98" hidden><summary>Material inspection</summary><pre id="facts98"></pre></details>
+<details id="lookup"><summary>Advanced · eye paths by race &amp; face</summary>
+<div id="guidePaths" aria-live="polite"></div>
+<button id="applyPaths" hidden>Use these texture paths</button>
+<p class="thin">Shared texture paths may affect several faces. Check custom paths against the material.</p></details>
 </section>
-<section>
-<div class="row tools"><label for="preset">Preset</label><button id="reset">Reset</button></div><select id="preset"></select>
-<label for="mode" style="margin-top:14px">Coverage</label><select id="mode"><option>Independent</option><option>Iris only</option><option>Full eye</option><option>Sclera only</option></select>
-<div id="controls"></div>
-<hr><label><input id="adaptive" type="checkbox" checked> Adaptive lighting</label><div class="thin" id="hint"></div>
-<button id="save" disabled>Download Penumbra pack ↓</button><div id="result" class="thin" role="status"></div>
-</section></article>
-<details><summary>Compatibility &amp; installation</summary>
-<p>Use an unmodified export of <code>shader/sm5/shpk/iris.shpk</code> with SHA-256 <code id="digest"></code>. Unrecognized revisions are blocked. Use a current browser with Web Crypto. If local files are restricted, use the HTTPS version.</p>
-<p>Disable other iris shader mods in a separate test collection. Import the .pmp, enable it, then select your color pair under Iris / Sclera. Original is selected by default. This shared shader may affect multiple characters. Disable and restart if rendering breaks.</p>
-<p>0% keeps original lighting. Black reduces light, and highlights may remain. Fixed mode uses a constant 45% blend at full strength. The feathered boundary depends on eye geometry. Keep generated packs private.</p></details></main>
-<script src="engine.js"></script><script src="studio.js"></script></html>
+<section class="preview"><div class="row"><h2>Eye preview</h2><div class="row tools"><button id="align" disabled title="Fit the preview glow to the iris">◎ Align</button><button id="resetFit" disabled>Reset</button></div></div>
+<div id="frame"><canvas width="720" height="360" id="eye"></canvas><small id="art"></small><button id="light">View in daylight</button></div>
+<p class="thin" id="fitStatus" role="status" hidden></p><p class="thin" id="caption"></p>
+<details id="manualGlow"><summary>Advanced · glow area preview</summary>
+<label>Iris radius <output id="rval"></output><input id="rad" type="range" min="25" max="140" value="100"></label>
+<label>Horizontal offset <output id="xval"></output><input id="xFit" type="range" min="-100" max="100" value="0"></label>
+<label>Vertical offset <output id="yval"></output><input id="yFit" type="range" min="-100" max="100" value="0"></label>
+<label>Edge softness <output id="sval"></output><input id="soft" type="range" min="1" max="35" value="10"></label>
+<p class="thin">These sliders only adjust the preview. The exported shape uses the game’s iris coordinates.</p></details>
+</section>
+<div class="editing"><section><h2><span class="step">02</span> Customize glow</h2>
+<fieldset id="tune">
+<label>Color preset<select id="preset"><option>Original emission</option><option>Roselia Mint</option><option>Custom tint</option></select></label>
+<div class="row" id="colors98" hidden><input type="color" id="color98" aria-label="Tint" value="#3DDCC1"><input id="hex98" class="hex" aria-label="Hex color" value="#3DDCC1" maxlength="7"></div>
+<label>Emission shape<select id="emissionShape">
+<option>Original</option><option>Donut</option><option>Full</option><option>Adaptive Mask</option>
+</select></label>
+<p class="thin" id="shapeNote" aria-live="polite"></p>
+<div id="adaptiveControls" hidden>
+<label>Dark protection <output id="protectVal"></output><input type="range" min="0" max="50" value="12" id="protect"></label>
+<label>Mask softness <output id="fadeVal"></output><input type="range" min="1" max="80" value="35" id="fade"></label>
+<label><input type="checkbox" id="showMask"> Preview mask</label>
+<p class="thin">Black blocks glow. Brighter areas allow more. Check the iris edge before exporting. Start from the original pack to retune.</p>
+</div>
+<label>Emission intensity <output id="amount"></output><input type="range" min="0" max="200" value="100" id="gain"></label>
+<p class="thin" id="tint98"></p>
+<label><input type="checkbox" id="boost" aria-describedby="boostHelp"> Night boost <span class="tag">OPTIONAL</span></label>
+<p class="thin" id="boostHelp"></p>
+<p class="thin" id="included">Every XL pack includes Reference, Soft, Strong and Fixed. Choose your night strength in Penumbra.</p></fieldset>
+</section>
+<section><h2><span class="step">03</span> Export</h2>
+<label>Output<select id="kind"><option>Convert to Xela Luminis</option><option>Textures only</option></select></label>
+<div class="summary" id="name"></div>
+<p id="hint" class="thin"></p>
+<label><input type="checkbox" id="confirm98"> I checked the paths and have permission to use these files.</label>
+<button id="export98" disabled>Download converted eyes ↓</button><div role="status" id="out98"></div>
+</section></div></article>
+</main><script src="texture.js"></script><script src="engine.js"></script><script src="guide.js"></script><script src="align.js"></script><script src="preview.js"></script><script src="convert.js"></script></html>
