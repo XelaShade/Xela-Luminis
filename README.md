@@ -1,5 +1,30 @@
 # Xela Luminis
 
+## ✦ Eye Studio 1.0 — Now Available
+
+<p align="center">
+  <img src="assets/windea.png" width="240">
+</p>
+
+<p align="center">
+  <a href="https://xelashade.github.io/Xela-Luminis/">
+    <img src="assets/eye-studio-1.0.webp" width="900">
+  </a>
+</p>
+
+[**Launch Eye Studio →**](https://xelashade.github.io/Xela-Luminis/)
+
+Convert your favorite compatible eye mods into glowing eyes that respond dynamically to in-game lighting.
+
+- Adaptive glow and customizable emission
+- Live daylight and nighttime previews
+- Automatic race, gender, clan and face detection for supported packs
+- Four lighting presets in Penumbra
+- PMP, TTMP, TTMP2 and individual texture support
+- Local processing — your files stay on your device
+
+Free and open source.
+
 Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 ## Tools and research
@@ -7,7 +32,7 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 | Tool | What it does |
 | --- | --- |
 | [Open Shader Inspector v0.9.4a](https://xelashade.github.io/Xela-Luminis/research/luminis-inspector/Xela-Luminis-Inspector-v0.9.4a.html) | Inspect shader keys, texture bindings and emission values in local `.shpk` and `.mtrl` files. |
-| [Open Eye Studio v0.7 alpha](https://xelashade.github.io/Xela-Luminis/builder/) | Customize iris and sclera colors and export a Penumbra pack. |
+| [Open Eye Studio v1.0](https://xelashade.github.io/Xela-Luminis/) | Convert compatible eye mods into Xela Luminis packs with adaptive glow, customizable emission, live previews and four lighting presets. |
 | [Open Material Builder](https://xelashade.github.io/Xela-Luminis/builder/material.html) | Adjust emission on a compatible iris material. |
 | [Iris Controls v0.9.5](research/iris-controls/README.md) | Use Python to build a five-option test pack for ring and secondary emission. |
 
