@@ -2,6 +2,17 @@
 
 Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
+## Tools and research
+
+| Tool | What it does |
+| --- | --- |
+| [Open Shader Inspector v0.9.4a](https://xelashade.github.io/Xela-Luminis/research/luminis-inspector/Xela-Luminis-Inspector-v0.9.4a.html) | Inspect shader keys, texture bindings and emission values in local `.shpk` and `.mtrl` files. |
+| [Open Eye Studio v0.7 alpha](https://xelashade.github.io/Xela-Luminis/builder/) | Customize iris and sclera colors and export a Penumbra pack. |
+| [Open Material Builder](https://xelashade.github.io/Xela-Luminis/builder/material.html) | Adjust emission on a compatible iris material. |
+| [Iris Controls v0.9.5](research/iris-controls/README.md) | Use Python to build a five-option test pack for ring and secondary emission. |
+
+To try the inspector without game files, choose **Load vertex color example**. See the [shader field guide](research/luminis-inspector/Xela-Luminis-Field-Guide-v0.9.4a.md) for a worked example or the [inspector README](research/luminis-inspector/README.md) for offline setup.
+
 ## Eye Studio v0.7 alpha
 
 Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/builder/) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
