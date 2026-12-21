@@ -13,6 +13,27 @@ Open-source tools and shader research for glowing irises in Final Fantasy XIV.
 
 To try the inspector without game files, choose **Load vertex color example**. See the [shader field guide](research/luminis-inspector/Xela-Luminis-Field-Guide-v0.9.4a.md) for a worked example or the [inspector README](research/luminis-inspector/README.md) for offline setup.
 
+## ⚠️ Known compatibility issues
+
+### ReShade Effect Shader Toggler (REST)
+
+REST v1.3.22.633 has been associated with the following issues
+during Xela Luminis testing:
+
+- Game crashes during Penumbra character redraws.
+- Temporary freezing and stuttering during redraws.
+- Potential conflicts with modified shader packages.
+
+**Recommended workaround**
+
+1. Open the ReShade overlay.
+2. Navigate to the Add-ons tab.
+3. Disable ReShade Effect Shader Toggler.
+4. Restart Final Fantasy XIV.
+
+This warning specifically concerns REST. General ReShade
+compatibility is still under evaluation.
+
 ## Eye Studio v0.7 alpha
 
 Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/builder/) in a current browser after extracting the entire ZIP, or use the deployed GitHub Pages site. The app processes files locally with JavaScript and Web Crypto. No Python, account, installation or external dependencies are needed for browser generation.
