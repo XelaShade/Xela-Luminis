@@ -232,6 +232,8 @@ async function inspect(bytes,materialsOnly=false,filename=""){
   }
  }
  const credit=manifests.get('meta.json')
+ rows.exportName=typeof credit?.Name==='string'?credit.Name.trim():''
+ rows.exportAuthor=typeof credit?.Author==='string'?credit.Author.trim():''
  rows.credit=[credit?.Name,credit?.Author].filter(Boolean).join(' · ')
  rows.sets=[]
  for(const row of rows){
@@ -253,8 +255,8 @@ async function inspect(bytes,materialsOnly=false,filename=""){
   return matched.length===1?matched[0]:null
  }
  async function bundle(group,option,refs,pick){
-  const meta=manifests.get('meta.json'),def=manifests.get('default_mod.json')
-  ok(typeof meta?.Name==='string'&&typeof meta.Author==='string','Missing creator metadata.')
+  const meta={...manifests.get('meta.json'),Name:rows.exportName,Author:rows.exportAuthor},def=manifests.get('default_mod.json')
+
   const defaults=def?.DefaultData||def
   ok(group==='default_mod.json'||manifests.get(group)?.Type==='Single','Choose a single-choice eye mod. Multi-select dependencies are unsupported.')
   const paths=new Set(refs.map(key))
@@ -311,7 +313,13 @@ async function inspect(bytes,materialsOnly=false,filename=""){
  return rows
 }
 const fits=new WeakMap()
-function adaptive(maps,dark=12,soft=35){
+// Additional shadow gate after the original Multi cap. Never raise emission.
+function shadowGate(signal,dark,soft){
+ const floor=dark+8
+ const t=(signal*100-floor)/Math.min(90-floor,Math.max(24,soft))
+ return t<=0?0:t>=1?1:t*t*(3-2*t)
+}
+function adaptive(maps,dark=12,soft=35,edgeSoft=0,darkness=false){
  function read(re,label){
   const rows=maps.filter(([name])=>re.test(name))
   ok(rows.length===1,'Adaptive Mask needs exactly one '+label+' texture.')
@@ -334,14 +342,15 @@ function adaptive(maps,dark=12,soft=35){
   const u=(x+.5)/mask.w,v=(y+.5)/mask.w
   const d2=((u-.5)*360-f.x)**2+((v-.5)*360-f.y)**2
   if(d2>=f.r*f.r)return 0
-  const edge=smooth((f.r-Math.sqrt(d2))/(2+.04*f.r))
+  const edge=smooth((f.r-Math.sqrt(d2))/(2+.04*f.r+.005*edgeSoft*f.r))
   const p=base.offset+4*(Math.floor(v*base.w)*base.w+Math.floor(u*base.w))
   const r=base.bytes[p+2],g=base.bytes[p+1],b=base.bytes[p]
   // A saturated blue or ruby can be bright despite low luminance.
   const signal=(.7*Math.max(r,g,b)+.3*(.213*r+.715*g+.072*b))/255
   const fade=smooth((signal*100-dark)/Math.max(1,soft))
   const cap=Math.round(255*edge*fade*.72*signal)
-  return Math.min(mask.bytes[mask.offset+4*(y*mask.w+x)+2],cap)
+  const value=Math.min(mask.bytes[mask.offset+4*(y*mask.w+x)+2],cap)
+  return darkness?Math.round(value*shadowGate(signal,dark,soft)):value
  }
  function apply(){
   const out=Uint8Array.from(mask.bytes),d=view(out)
@@ -359,6 +368,6 @@ function adaptive(maps,dark=12,soft=35){
  }
  return {apply,red,w:mask.w}
 }
-return {adaptive,safe,encode,tex,decode,inspect,faceId,materialPaths}
+return {shadowGate,adaptive,safe,encode,tex,decode,inspect,faceId,materialPaths}
 })()
 if(typeof module!=='undefined')module.exports=Texture

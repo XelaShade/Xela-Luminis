@@ -19,13 +19,12 @@ $('align').onclick=()=>{
 }
 $('resetFit').onclick=()=>{resetFit();$('rad').oninput()}
 for(const id of ['xFit','yFit'])$(id).oninput=()=>$('rad').oninput()
-function drawPreview(maps,rgb,night,mode=0,nightBoost=false,plan=null,show=false){
+function drawPreview(maps,rgb,night,mode=0,nightBoost=false,plan=null,show=false,compiled=false){
  const canvas=$('eye'),ctx=canvas.getContext('2d')
 
- $('manualGlow').hidden=mode===3||!!plan
- $('align').hidden=$('resetFit').hidden=mode===3||!!plan
+ $('manualGlow').hidden=$('align').hidden=$('resetFit').hidden=show
  $('light').disabled=mode===3&&show
- if(mode===3)fitStatus('')
+
  $('light').textContent=daylight?'View at night':'View in daylight'
  const base=maps?.find(([name])=>/_(base|d)\.tex$/i.test(name))?.[1]
  if(base!==lastBase){
@@ -39,12 +38,17 @@ function drawPreview(maps,rgb,night,mode=0,nightBoost=false,plan=null,show=false
     img.data.set([bytes[p+2],bytes[p+1],bytes[p],255],i)
    }
    g.putImageData(img,0,0);bitmap=b;previewPixels=img.data
+   const initial=compiled?{x:0,y:0,r:78}:fitIris(previewPixels)
+   if(initial){
+    $('rad').value=String(Math.round(initial.r*100/124))
+    $('xFit').value=String(initial.x);$('yFit').value=String(initial.y)
+   }
   }catch{}
  }
  $('align').disabled=!previewPixels
  const radius=124*Number($('rad').value)/100,soft=Number($('soft').value)/100
  const x=Number($('xFit').value),y=Number($('yFit').value)
- $('resetFit').disabled=radius===124&&soft===.1&&!x&&!y
+ $('resetFit').disabled=!previewPixels
  $('rval').textContent=$('rad').value+'%';$('sval').textContent=$('soft').value+'%'
  $('xval').textContent=x+' px';$('yval').textContent=y+' px'
  $('art').textContent=(daylight?'DAY':'NIGHT')+(bitmap?'  /  BASE MAP':'  /  SAMPLE')

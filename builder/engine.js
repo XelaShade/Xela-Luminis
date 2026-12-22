@@ -102,10 +102,49 @@ function corePatch(ops,i,j,t,at){
  ops.splice(k+1,0,...center)
  ops.splice(at,0,op(50|8192,...z,...ops[at].slice(3,5),...lit(-10),...lit(3.2)))
 }
+// Core 1.2. Only tagged dual materials use the fractional payload.
+// Restore the two native constants before both native and 1.1 calculations.
+function dual(ops,i,j,t,at){
+ const first=ops[at],dot=ops[i],last=ops[j],dst=last.slice(1,3)
+ corePatch(ops,i,j,t,at)
+ const a=t+3,r=[0x20800a,0,14],p=[0x20801a,0,14]
+ const D=(n,k)=>[0x100002|(16<<k),n],R=(n,k)=>[0x10000a|(k<<4),n]
+ const X=D(a,0),Y=D(a,1),Z=D(a,2),W=D(a,3),x=R(a,0),y=R(a,1),z=R(a,2),w=R(a,3)
+ let native=0
+ for(const row of ops){
+  for(let u=3;u+2<row.length;u++)if(row[u+1]===0&&row[u+2]===14&&[0x208006,0x208556,0x20800a,0x20801a].includes(row[u])){
+   if(row[u]===0x208006||row[u]===0x208556){check(ops.indexOf(row)>ops.indexOf(first));native++}
+   row.splice(u,3,0x100000|(row[u]&4095),a);row[0]-=1<<24
+  }
+ }
+ check(native===2&&t+4<=32)
+ ops.find(row=>row[0]===0x2000068)[1]++
+ const init=[op(56,...Z,...first.slice(3,5),...lit(1)),op(29,...W,...p,...lit(1/32)),op(49,...Y,...p,...lit(1/16)),op(55,...W,...y,...w,...lit(0))]
+ // Exact allowlist for the six banks. Only A/B/C can carry night boost.
+ for(const off of [0,8,16,24,32,40])for(const tag of off<24?[3072,3075,3076,3077]:[3075,3076,3077]){
+  init.push(op(24,...X,...r,...lit((tag+off+64)/4096)),op(55,...Y,...x,...w,...(!off&&tag===3072?lit(0):y)))
+ }
+ init.push(op(55,...W,...y,...w,...lit(0)),op(0,...X,...r,...lit(-64/4096)),op(55,...X,...w,...x,...r),op(55,...Y,...w,...lit(.025),...p))
+ ops.splice(ops.indexOf(first)-1,0,...init)
+ const L=D(t+1,3),l=R(t+1,3)
+ ops.splice(ops.indexOf(dot),0,op(16,...L,...dot.slice(3)),op(50|8192,...L,...l,...lit(-2.7),...lit(1.43)))
+ const Q=D(t,3),q=R(t,3),G=D(t+1,0),g=R(t+1,0),S=D(t+1,1),s=R(t+1,1)
+ const rgb=[0x100072,t],src=[XYZ,t],base=[XYZ,dst[1]]
+ const post=[op(56,...Q,...p,...lit(32)),op(26,...Q,...q)]
+ for(const d of [D(t,0),D(t,1),D(t,2),G,S]){
+  post.push(op(56,...Q,...q,...lit(d===S?4:32)),op(65,...d,...q),op(26,...Q,...q))
+ }
+ // q = half the night switch. Fixed has zero fractional strength.
+ post.push(op(56,...X,...x,...lit(512)),op(26,...X,...x),op(56,...X,...x,...q),op(56,...X,...x,...lit(4)),
+ op(50,...X,...x,...l,...lit(1)),op(50,...S,...s,...lit(-5),...lit(20)),op(0,...Z,...z,...lit(-1)),
+ op(56|8192,...Z,...z,...s),op(56,...G,...g,...lit(.2/620)),op(56,...G,...g,...z),op(56,...G,...g,...x),
+ op(50,...rgb,...src,0x100006,t+1,...base),op(55,...dst,0x100ff6,a,...src,...base))
+ ops.splice(ops.indexOf(last)+5,0,...post)
+}
 async function core(bytes){
  const out=await build(bytes,['',0,'',0,true,100,10,false,true])
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',out))
- check(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')==='ab16ce87a2ce91ff4f77d885ac66e483645139ccb3dccbeb2e8d109a458478d9','Core parity check failed. Export blocked.')
+ check(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')==='e703af31df34c8b5031ffc26e9c3c84c97c7e93ae9ff22fa9c26c686d398ddb2','Core parity check failed. Export blocked.')
  return out
 }
 function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=false]){
@@ -132,7 +171,7 @@ function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=fa
  check(hits.length===1&&decl<at&&at<j&&t===read(part,stats+12)&&t<=30)
  ops[decl][1]+=2
  const before=ops.length,oldMovc=ops.filter(r=>(r[0]&2047)===55).length
- if(isCore)corePatch(ops,dot,j,t,at)
+ if(isCore)dual(ops,dot,j,t,at)
  else {
  const i=ip/100,s=sp/100,outer=linear(b).map(v=>v*s),delta=linear(a).map((v,k)=>v*i-outer[k])
  const light=orig.slice(3,5),scratch=[0x100072,t],w=[0x100082,t],scalar=[0x10003a,t]
@@ -153,7 +192,7 @@ function patch(part,[a,ip,b,sp,adaptive,radius=100,soft=10,night=false,isCore=fa
  words.forEach((v,k)=>put(out,code+16+4*k,v))
  put(out,24,out.length);put(out,48,stats+shift);put(out,code+4,8+4*words.length);put(out,code+12,words.length+2)
  const added=ops.length-before,mc=ops.filter(r=>(r[0]&2047)===55).length-oldMovc
- for(const [index,n] of (isCore?[[0,added],[1,3],[4,added-mc-1],[19,1],[20,mc]]:[[0,7],[1,2],[4,7]]))put(out,stats+shift+8+4*index,read(part,stats+8+4*index)+n)
+ for(const [index,n] of (isCore?[[0,added],[1,4],[4,added-mc-1],[19,1],[20,mc]]:[[0,7],[1,2],[4,7]]))put(out,stats+shift+8+4*index,read(part,stats+8+4*index)+n)
  out.set(checksum(out),4);return out
 }
 async function build(data,settings,scale=100){
@@ -165,7 +204,7 @@ async function build(data,settings,scale=100){
  const code=read(src,16),end=read(src,20),starts=[]
  for(let p=0;p<end;p++)if(src[p]===68&&read(src,p)===0x43425844)starts.push(p)
  check(starts.length===168)
- const out=new Uint8Array(src.length+262144)
+ const out=new Uint8Array(src.length+524288)
  let pos=starts[72],changed=0
  out.set(src.subarray(0,pos))
  for(let k=72;k<168;k++){
@@ -215,7 +254,7 @@ async function savedPack(rows,assets){
  check(assets.length===3&&rows.length>=2&&rows.length<=64,'Expected three shared maps and a single face.')
  const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
  const group={Version:0,Name:'Glow brightness',Description:'Original materials plus lower emission levels where supported.',Priority:0,Type:'Single',DefaultSettings:0,Options:[]}
- const meta={FileVersion:3,Name:'Xela Luminis - Saved glow '+maps().faceId(rows[0].path),Version:'1.1.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Private eye material presets. No shader override.'}
+ const meta={FileVersion:3,Name:'Xela Luminis - Saved glow '+maps().faceId(rows[0].path),Version:'1.2.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Private eye material presets. No shader override.'}
  const files=[]
  for(const [i,m] of assets.entries()){
   check(maps().safe(m.path)&&!base.Files[m.path])
@@ -250,7 +289,7 @@ async function pack(data,settings,assets=[],face=null,progress=()=>{}){
  const [a,i,b,s,adaptive]=cfg,mode=adaptive?(cfg[7]?'Night boost':'Adaptive'):'Fixed'
  const label=a+' '+i+'% / '+b+' '+s+'%'
  const base={Name:'',Description:'',Priority:0,Files:{},FileSwaps:{},Manipulations:[]}
- const meta={FileVersion:3,Name:'Xela Luminis - '+mode+' '+label.replace(' / ',' + '),Version:'1.1.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Shared iris shader. Disable other iris shader packs.'}
+ const meta={FileVersion:3,Name:'Xela Luminis - '+mode+' '+label.replace(' / ',' + '),Version:'1.2.0',Author:'Xela Shade',Website:'',ModTags:[],Description:'Shared iris shader. Disable other iris shader packs.'}
  const group={Version:0,Name:'Iris / Sclera',Description:mode,Priority:0,Type:'Single',DefaultSettings:0,Options:[{...base,Name:'Original - pass through'},{...base,Name:label,Files:{'shader/sm5/shpk/iris.shpk':'shaders/'+cfg.slice(0,4).join('_')+'.shpk'}}]}
  const custom=group.Options[1],entries=[]
  if(shader)entries.push([Object.values(custom.Files)[0],shader])
