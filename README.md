@@ -12,6 +12,14 @@ Give your Final Fantasy XIV eyes a glow that responds to in-game lighting. Eye S
 
 Eye Studio is free and open source. It processes your files locally in your browser. You don’t need an account or Python to convert an eye mod.
 
+## Evercold compatibility
+
+**Eye Studio 1.3 and Core 1.2.0 are untested on Evercold.** Before launching the updated client, disable Luminis Core and converted [XL] eye packs in every collection that uses them. Keep your original eye pack and saved presets. If the game is running, restart it after changing shaders.
+
+This applies to the bundled Core PMP and copies generated in Eye Studio. The browser cannot disable an installed PMP. Verification checks the selected shader file only. An older export can still pass after a game update.
+
+Wait for a [release](https://github.com/XelaShade/Xela-Luminis/releases) that confirms support for your client before re-enabling XL. For compatibility reports, include your game build, Core version and the verification message. Keep game files and private mods out of public reports.
+
 ## What’s new in 1.3
 
 - **Adaptive Darkness** is enabled by default with Adaptive Mask. It protects dark pupil outlines and iris details at high emission. Adjust Shadow threshold, Mask softness and Iris edge softness, or disable protection if an eye looks too dim.
@@ -29,7 +37,7 @@ You’ll need Penumbra and a compatible eye mod or loose artwork. Start in a tes
 
 ### 1. Set up Luminis Core
 
-If you already have **Core 1.2.0** enabled, skip to **Convert your eyes**.
+On a supported client, if you already have **Core 1.2.0** enabled, skip to **Convert your eyes**.
 
 1. In FFXIV TexTools, choose **Tools → File Operations → Export File**. Export the original game shader from `shader/sm5/shpk/iris.shpk`.
 2. Open [Eye Studio](https://xelashade.github.io/Xela-Luminis/) and expand **Luminis Core**. Select the clean `iris.shpk` file. Once it passes verification, download the Core PMP.
@@ -123,4 +131,3 @@ Created by Xela Shade. Creative direction, feature design, visual calibration an
 This repository includes no game assets, third-party mod packs or compiled game shaders. The [MIT license](LICENSE) covers the project code and documentation. Users supply their own materials. Respect each creator’s permissions when converting or sharing eye mods.
 
 See the [contributing guide](CONTRIBUTING.md) to get involved.
-

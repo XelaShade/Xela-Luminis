@@ -16,3 +16,12 @@ for(const name of ['adaptive','texture','ttmp','start','layout','keepdark','dark
  run(process.execPath,args,{stdio:'inherit'})
 }
 assert(!fs.readFileSync('qa/darktrue.pmp').equals(fs.readFileSync('qa/darkfalse.pmp')))
+
+// Reject both changed file lengths and same-size revisions before patching.
+const Studio=require('../builder/engine.js')
+async function checkRevisions(){
+ await assert.rejects(Studio.core(new Uint8Array(16)),/Unsupported file size/)
+ await assert.rejects(Studio.core(new Uint8Array(5780003)),/Unknown shader revision/)
+ console.log('Unsupported shader revisions blocked')
+}
+checkRevisions().catch(error=>{console.error(error);process.exitCode=1})

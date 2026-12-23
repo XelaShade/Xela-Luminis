@@ -997,15 +997,17 @@ let ticket=0,core
 el('shader').onchange=async()=>{
  const t=++ticket;core=null;el('build').disabled=true
  try{
-  const file=el('shader').files[0];check(file?.size===5780003,'Select a supported clean DX11 iris.shpk.')
+  const file=el('shader').files[0]
+  check(file,'Select a clean DX11 iris.shpk.')
+  check(file.size===5780003,`Unsupported shader size (${file.size} bytes). Export the original DX11 iris.shpk from the current game. If it still fails, leave Core disabled and check for an update.`)
   say('status','Verifying source and building Core…')
   const result=await Studio.core(new Uint8Array(await file.arrayBuffer()))
   if(t!==ticket)return
-  core=result;el('build').disabled=false;say('status','Verified · Core v1.2.0 is ready to download.')
+  core=result;el('build').disabled=false;say('status','Shader file verified · Core v1.2.0 is ready. This checks only the selected file. Evercold support is unconfirmed.')
  }catch(e){if(t===ticket)say('status',e.message,true)}
 }
 el('build').onclick=()=>{
- if(core)download([meta('Core','Shared iris and sclera shader. Use a converted eye mod. Disable other iris shaders.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v1.2.0.pmp')
+ if(core)download([meta('Core','Dawntrail iris and sclera shader. Use with converted eyes. Disable competing iris shaders. Before Evercold, disable this Core and converted eyes until compatibility is confirmed.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v1.2.0.pmp')
 }
 let originalView=false,textureView=false,logoPixels,outerMap,innerMap,radiusMap
 const press=(id,on)=>E(id).setAttribute('aria-pressed',String(!!on))
