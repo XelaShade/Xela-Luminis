@@ -19,7 +19,7 @@ async function validate(a){
  check(a.length===5780003,'Unsupported file size. Use a clean, unpacked DX11 iris.shpk.')
  check(globalThis.crypto?.subtle,'Open via HTTPS, localhost or a browser that supports local Web Crypto.')
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',a))
- check(Array.from(h,x=>x.toString(16).padStart(2,'0')).join('')===hash,'Unknown shader revision. This build requires the exact supported iris.shpk.')
+ check(Array.from(h,x=>x.toString(16).padStart(2,'0')).join('')===hash,'Unknown shader revision. Leave Core disabled. Re-export the original iris.shpk from your current game and check for an update.')
 }
 // DXBC file-format checksum with its custom final block.
 const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*2**32))
