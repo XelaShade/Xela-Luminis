@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D010tY3hnajf1mxRWFfOcr+EqPUnTRAFcqI7im0XoFs=' 'sha256-9Ys/e6/Orm4k8gwbn1bluPNvnNFVzSdjtLrIYd7HyRM=' 'sha256-BNJHRiwoqIUK0vO3IrI6bp5J4bkazUClhpw1o/hgZw4=' 'sha256-rxqc+kNs5uloe5+3AEMO6sQLqUaZ7KwRxF5h/eHoZlk=' 'sha256-IW+P/XzZluRXAQhh/icpmUuuwUQvj3kFSqPrnWRxADY=' 'sha256-KyvEf0Gom182v+fGpVRhWj14yHerrdt1+vwrXdEvS3M='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D010tY3hnajf1mxRWFfOcr+EqPUnTRAFcqI7im0XoFs=' 'sha256-xdJBlRv7un6z/lrLwPFPCuJLuPM8mYDb4ZJyfaeEvH4=' 'sha256-BNJHRiwoqIUK0vO3IrI6bp5J4bkazUClhpw1o/hgZw4=' 'sha256-rxqc+kNs5uloe5+3AEMO6sQLqUaZ7KwRxF5h/eHoZlk=' 'sha256-IW+P/XzZluRXAQhh/icpmUuuwUQvj3kFSqPrnWRxADY=' 'sha256-cEJDvHPERNSfexuJnla253cHpHTWqxG6xl47EVug8Ow='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'">
 <title>Eye Studio 1.3 · Xela Luminis</title>
 <meta name="description" content="Convert compatible FFXIV eye mods for Penumbra, customize adaptive glow and preview your eyes locally in your browser.">
 <style>
@@ -166,8 +166,9 @@ button[aria-pressed=true]{background:#9df2d4;color:#052923;font-weight:650;borde
 </style>
 <header><strong>✧ XELA LUMINIS</strong><nav><a href="https://github.com/XelaShade/Xela-Luminis" target="_blank" rel="noopener">GitHub ↗</a><a href="https://github.com/XelaShade/Xela-Luminis/issues" target="_blank" rel="noopener">Feedback ↗</a></nav></header>
 <main id="convert"><h1>Eye Studio <span>1.3</span></h1><p>Start with an eye mod or a single texture. Preview the glow, then export a Penumbra pack. Files stay on your device.</p>
+<p class="thin"><strong>Evercold compatibility is unconfirmed.</strong> Before starting the updated game, disable Core and converted [XL] eyes in Penumbra, including any bundled Core. Wait for a <a href="https://github.com/XelaShade/Xela-Luminis/releases">compatible release</a> before re-enabling them.</p>
 <section class="core98"><details><summary>Luminis Core　<span class="tag">1.2 · SETUP</span></summary>
-<p>Build Core 1.2 to use sclera glow. Test in a separate collection. Disable the old Core, enable this one and restart the game. Existing boosted packs also use the stronger curve. Start with Soft.</p>
+<p>On supported clients, build Core 1.2 to use sclera glow. Test in a separate collection. Disable the old Core, enable this one and restart the game. Existing boosted packs also use the stronger curve. Start with Soft.</p>
 <h2>Get iris.shpk from TexTools</h2>
 <ol id="coreSteps">
 <li>Open <b>FFXIV TexTools</b> and choose <b>Tools → File Operations → Export File</b>.</li>
@@ -700,7 +701,7 @@ async function validate(a){
  check(a.length===5780003,'Unsupported file size. Use a clean, unpacked DX11 iris.shpk.')
  check(globalThis.crypto?.subtle,'Open via HTTPS, localhost or a browser that supports local Web Crypto.')
  const h=new Uint8Array(await crypto.subtle.digest('SHA-256',a))
- check(Array.from(h,x=>x.toString(16).padStart(2,'0')).join('')===hash,'Unknown shader revision. This build requires the exact supported iris.shpk.')
+ check(Array.from(h,x=>x.toString(16).padStart(2,'0')).join('')===hash,'Unknown shader revision. Leave Core disabled. Re-export the original iris.shpk from your current game and check for an update.')
 }
 // DXBC file-format checksum with its custom final block.
 const K=Array.from({length:64},(_,i)=>Math.floor(Math.abs(Math.sin(i+1))*2**32))
@@ -2237,15 +2238,17 @@ let ticket=0,core
 el('shader').onchange=async()=>{
  const t=++ticket;core=null;el('build').disabled=true
  try{
-  const file=el('shader').files[0];check(file?.size===5780003,'Select a supported clean DX11 iris.shpk.')
+  const file=el('shader').files[0]
+  check(file,'Select a clean DX11 iris.shpk.')
+  check(file.size===5780003,`Unsupported shader size (${file.size} bytes). Export the original DX11 iris.shpk from the current game. If it still fails, leave Core disabled and check for an update.`)
   say('status','Verifying source and building Core…')
   const result=await Studio.core(new Uint8Array(await file.arrayBuffer()))
   if(t!==ticket)return
-  core=result;el('build').disabled=false;say('status','Verified · Core v1.2.0 is ready to download.')
+  core=result;el('build').disabled=false;say('status','Shader file verified · Core v1.2.0 is ready. This checks only the selected file. Evercold support is unconfirmed.')
  }catch(e){if(t===ticket)say('status',e.message,true)}
 }
 el('build').onclick=()=>{
- if(core)download([meta('Core','Shared iris and sclera shader. Use a converted eye mod. Disable other iris shaders.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v1.2.0.pmp')
+ if(core)download([meta('Core','Dawntrail iris and sclera shader. Use with converted eyes. Disable competing iris shaders. Before Evercold, disable this Core and converted eyes until compatibility is confirmed.'),json('default_mod',payload('',{'shader/sm5/shpk/iris.shpk':'shaders/Adaptive.shpk'})),['shaders/Adaptive.shpk',core]],'Xela-Luminis-Core-v1.2.0.pmp')
 }
 let originalView=false,textureView=false,logoPixels,outerMap,innerMap,radiusMap
 const press=(id,on)=>E(id).setAttribute('aria-pressed',String(!!on))
