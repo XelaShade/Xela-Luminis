@@ -5,7 +5,7 @@ Give your FFXIV eyes a glow that adapts to in-game lighting. Customize the iris 
 [**Launch Eye Studio 1.3 →**](https://xelashade.github.io/Xela-Luminis/) · [Latest release](https://github.com/XelaShade/Xela-Luminis/releases/latest) · [Wiki](https://github.com/XelaShade/Xela-Luminis/wiki)
 
 <p align="center">
-  <img src="assets/windea.png" width="160" alt="Windea emerald iris">
+  <a href="https://xelashade.github.io/Xela-Luminis/"><img src="assets/windea.png" width="160" alt="Launch Eye Studio — Windea emerald iris"></a>
 </p>
 
 > [!WARNING]
