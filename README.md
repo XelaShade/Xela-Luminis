@@ -14,3 +14,13 @@ Give your FFXIV eyes a glow that adapts to in-game lighting. Customize the iris 
 ## Getting started
 
 https://github.com/user-attachments/assets/ebe87a2f-30cb-4e5e-ae43-08b1ad4f875b
+
+---
+
+### Credits & License
+
+Created by **Xela Shade**<br>
+Inspired by Nylfae’s Atramentum Luminis.<br>
+Developed with AI assistance.
+
+[MIT License](https://github.com/XelaShade/Xela-Luminis/blob/main/LICENSE) · [Full Credits](https://github.com/XelaShade/Xela-Luminis/wiki/Credits-and-license)
