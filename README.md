@@ -33,6 +33,8 @@ Wait for a [release](https://github.com/XelaShade/Xela-Luminis/releases) that co
 
 ## Getting started
 
+https://github.com/user-attachments/assets/ebe87a2f-30cb-4e5e-ae43-08b1ad4f875b
+
 You’ll need Penumbra and a compatible eye mod or loose artwork. Start in a test collection and keep a copy of your original pack.
 
 ### 1. Set up Luminis Core
