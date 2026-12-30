@@ -33,6 +33,10 @@ Wait for a [release](https://github.com/XelaShade/Xela-Luminis/releases) that co
 
 ## Getting started
 
+[**Watch the Eye Studio 1.3 walkthrough**](https://xelashade.github.io/Xela-Luminis/assets/eye-studio-1.3-walkthrough.mp4) (3:45, silent with on-screen instructions) · [Download the MP4](https://raw.githubusercontent.com/XelaShade/Xela-Luminis/main/assets/eye-studio-1.3-walkthrough.mp4)
+
+Follow along in the offline edition as you import an eye mod, fine-tune the iris and sclera glow, export a PMP and set it up in Penumbra. Check [Evercold compatibility](#evercold-compatibility) before enabling the packs.
+
 You’ll need Penumbra and a compatible eye mod or loose artwork. Start in a test collection and keep a copy of your original pack.
 
 ### 1. Set up Luminis Core
